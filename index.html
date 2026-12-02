@@ -959,7 +959,7 @@ const SB_URL='https://afgtgctybsdrbapblejx.supabase.co';
 const SB_KEY='sb_publishable_u59tY8RHzxNSRtlb4CuIeA_k0Tr8RP7';
 const SESSION_KEY='rc_session_v1';
 const POLL_MS=20000;
-const COLS=['devices','inventory','expenses','losses','fin_settings','settings'];
+const COLS=['devices','inventory','expenses','losses','fin_settings','settings','courses'];
 const cache={}; COLS.forEach(c=>cache[c]=[]);
 let session=null, pollT=null, isAdmin=false, canFin=false, refreshing=null, busy=0;
 
@@ -4418,6 +4418,197 @@ document.addEventListener('click',e=>{
 if(!SS.get()){
   setTimeout(()=>{ if(!session) startDemoMode(); }, 80);
 }
+
+/* ===================== v4.1: حجز الكورسات (اتضافت قبل boot()) ===================== */
+const COURSE_PRICE=6000;
+const CB_STATUS=['تم الحجز','لسه ما حجزش'];
+const cbCan=()=>isAdmin||canFin;
+const cbList=()=>(cache.courses||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+const cbNo=b=>'#C'+String(b.no||0).padStart(4,'0');
+const cbSave=rec=>safe(()=>put('courses',rec.id,stripId(rec)));
+
+/* الحسابات: السعر − الخصم = المطلوب، والمتبقي = المطلوب − المدفوع (عمره ما يبقى بالسالب) */
+function cbMath(b){
+  const price=num(b.price)||COURSE_PRICE;
+  let disc=0;
+  if(b.dType==='amt')disc=Math.min(price,Math.max(0,num(b.dVal)));
+  else if(b.dType==='pct')disc=price*Math.min(100,Math.max(0,num(b.dVal)))/100;
+  disc=Math.round(disc*100)/100;
+  const due=price-disc;
+  const paid=(b.payments||[]).reduce((s,p)=>s+num(p.amount),0);
+  return {price,disc,due,paid,left:Math.max(0,due-paid)};
+}
+
+/* الصورة: بتتصغّر لحد 320 بكسل قبل الحفظ (حوالي 15 لـ 30 كيلوبايت) */
+function cbReadPhoto(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader(); fr.onerror=()=>rej(new Error('read'));
+    fr.onload=()=>{
+      const im=new Image(); im.onerror=()=>rej(new Error('img'));
+      im.onload=()=>{
+        const k=Math.min(1,320/Math.max(im.width,im.height)), c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.width*k)); c.height=Math.max(1,Math.round(im.height*k));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.6));
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- الشاشة الرئيسية للتبويب ---------- */
+function renderCourses(){
+  const sum=$('#cbSum'), el=$('#cbList'); if(!el||!sum)return;
+  const qi=$('#cb-q'), q=(qi&&qi.value||'').trim().toLowerCase(), qd=digits(q);
+  const all=cbList();
+  const booked=all.filter(b=>b.status==='تم الحجز');
+  const tot=booked.reduce((a,b)=>{const m=cbMath(b);a.paid+=m.paid;a.left+=m.left;return a},{paid:0,left:0});
+  sum.innerHTML=`<div class="box"><div class="rows"><div class="row"><span>عدد الحجوزات (تم الحجز)</span><span class="num">${booked.length}</span></div><div class="row"><span>اتدفع</span><span class="good">${money(tot.paid)}</span></div><div class="row"><span>المتبقي عند الناس</span><span class="${tot.left>0?'crit':'good'}">${money(tot.left)}</span></div></div></div>`;
+  const l=all.filter(b=>!q||String(b.name||'').toLowerCase().includes(q)||String(b.address||'').toLowerCase().includes(q)||(qd&&(b.phones||[]).some(p=>digits(p.n).includes(qd))));
+  el.innerHTML=l.length?`<div class="list">${l.map(b=>{
+    const m=cbMath(b), ok=b.status==='تم الحجز';
+    const ph=(b.phones||[]).filter(p=>p.n).map(p=>`<span class="num">${esc(p.n)}</span>${p.wa?' 🟢':''}`).join(' · ')||'بدون رقم';
+    const pic=b.photo?`<img src="${esc(b.photo)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none">`:'<span style="font-size:30px;flex:none">🎓</span>';
+    return `<button class="card" data-act="cb-open" data-id="${esc(b.id)}"><div class="r"><span class="tag">${cbNo(b)}</span><span class="pill ${ok?'st-ready':'st-wait'}">${esc(b.status||'')}</span></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:6px">${pic}<div style="min-width:0"><div class="cust" style="margin:0">${esc(b.name||'')}</div><div class="sub">${ph}${b.age?' · '+esc(b.age)+' سنة':''}</div></div></div>
+      <div class="meta"><span>مدفوع ${fmt(m.paid)} · متبقي ${fmt(m.left)}</span><span class="price">${money(m.due)}</span></div></button>`}).join('')}</div>`
+    :`<div class="empty"><b>${all.length?'مفيش نتايج':'مفيش حجوزات لسه'}</b>${all.length?'جرب كلمة تانية.':'دوس "+ حجز" وسجّل أول حجز كورس.'}</div>`;
+}
+
+/* ---------- شاشة الحجز (إضافة / تعديل) ---------- */
+function cbPhoneRow(p){
+  p=p||{};
+  return `<div class="phrow" style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input class="search ph-n" type="tel" inputmode="tel" dir="ltr" placeholder="رقم الموبايل" value="${esc(p.n||'')}" style="flex:1;min-width:0"><label class="chk" style="white-space:nowrap"><input type="checkbox" class="ph-w" ${p.wa?'checked':''}> 🟢 واتساب</label><button type="button" class="btn sm danger" data-act="cb-rmph" aria-label="شيل الرقم">×</button></div>`;
+}
+function openCourse(id){
+  if(!cbCan())return;
+  const b=id?cbList().find(x=>x.id===id):null;
+  S.modal={type:'course',id:id||null};
+  const v=b||{status:'تم الحجز',dType:'none',phones:[{n:'',wa:true}],payments:[]};
+  let photo=v.photo||'';
+  const pays=(b&&b.payments)||[];
+  showModal(sheetHtml(b?`حجز ${cbNo(b)}`:'حجز كورس جديد',`<form class="form" id="cbform" autocomplete="off">
+    ${field('الاسم',`<input id="cb-name" value="${esc(v.name)}" required>`)}
+    <div class="g2">${field('السن',`<input id="cb-age" type="number" inputmode="numeric" min="1" max="99" value="${esc(v.age)}">`)}${field('العنوان',`<input id="cb-addr" value="${esc(v.address)}">`)}</div>
+    <div><div class="hint" style="margin-bottom:4px">أرقام الموبايل (علّم على 🟢 واتساب للرقم اللي عليه واتس)</div><div id="cb-phs">${(v.phones&&v.phones.length?v.phones:[{n:'',wa:true}]).map(cbPhoneRow).join('')}</div><button type="button" class="btn soft sm" data-act="cb-addph">+ رقم تاني</button></div>
+    <label class="f">الصورة (اختياري)<input id="cb-img" type="file" accept="image/*"></label>
+    <div id="cb-prev">${photo?`<img class="thumb" src="${esc(photo)}" alt="" style="max-height:160px"><button type="button" class="xbtn" data-act="cb-noimg">شيل الصورة</button>`:''}</div>
+    ${field('حالة الحجز',`<select id="cb-st">${CB_STATUS.map(s=>`<option ${v.status===s?'selected':''}>${s}</option>`).join('')}</select>`)}
+    <div class="box" style="margin:0"><div class="rows"><div class="row"><span>سعر الكورس</span><span>${money(b?(num(b.price)||COURSE_PRICE):COURSE_PRICE)}</span></div></div>
+     <div class="g2" style="margin-top:8px">${field('الخصم (اختياري)',`<select id="cb-dt"><option value="none" ${v.dType==='none'||!v.dType?'selected':''}>بدون خصم</option><option value="amt" ${v.dType==='amt'?'selected':''}>مبلغ (ج)</option><option value="pct" ${v.dType==='pct'?'selected':''}>نسبة (%)</option></select>`)}${field('قيمة الخصم',`<input id="cb-dv" type="number" inputmode="decimal" step="any" min="0" value="${v.dType&&v.dType!=='none'?esc(v.dVal):''}">`)}</div>
+     ${field(b?'دفعة جديدة (ج)':'الدفعة (ج)','<input id="cb-pay" type="number" inputmode="decimal" step="any" min="0">')}
+     <div id="cb-live" style="margin-top:8px"></div></div>
+    ${pays.length?`<div class="box" style="margin:0"><h3>الدفعات اللي اتسجلت</h3>${pays.map(p=>`<div class="item"><div class="t"><b>${money(p.amount)}</b><div>${dshow(p.date)}${p.by?' · '+esc(p.by):''}</div></div><button type="button" class="btn sm danger" data-act="cb-delpay" data-id="${esc(b.id)}" data-pid="${esc(p.id)}">حذف</button></div>`).join('')}</div>`:''}
+    ${field('ملاحظات (اللي اتفقنا عليه، مثلًا هنبدأ إمتى)',`<textarea id="cb-notes">${esc(v.notes)}</textarea>`)}
+    <button class="btn" type="submit">${b?'حفظ التعديلات':'حفظ الحجز'}</button>
+    ${b?`<button class="btn soft" type="button" data-act="cb-receipt" data-id="${esc(b.id)}">🧾 تصدير إيصال</button>`:''}
+    ${b?`<button class="btn danger" type="button" data-act="cb-del" data-id="${esc(b.id)}">حذف الحجز</button>`:''}
+   </form>`));
+  const live=()=>{
+    const t=$('#cb-dt').value, dv=num($('#cb-dv').value);
+    const m=cbMath({price:b?b.price:COURSE_PRICE,dType:t,dVal:t==='none'?0:dv,payments:[...pays,{amount:num($('#cb-pay').value)}]});
+    const r=(l,x,c)=>`<div class="row"><span>${l}</span><span class="${c||''}">${x}</span></div>`;
+    $('#cb-live').innerHTML=`<div class="rows">${m.disc>0?r('الخصم','− '+money(m.disc),'crit')+r('المطلوب بعد الخصم',money(m.due)):''}${r('المدفوع',money(m.paid))}<div class="row total"><span>المتبقي</span><span class="${m.left>0?'crit':'good'}">${money(m.left)}</span></div></div>`;
+  };
+  live();
+  $('#cbform').addEventListener('input',live);
+  $('#cbform').addEventListener('change',live);
+  $('#cb-img').addEventListener('change',async e=>{
+    const f=e.target.files[0]; if(!f)return;
+    try{photo=await cbReadPhoto(f); $('#cb-prev').innerHTML=`<img class="thumb" src="${photo}" alt="" style="max-height:160px"><button type="button" class="xbtn" data-act="cb-noimg">شيل الصورة</button>`}
+    catch(x){toast('مقدرتش أقرا الصورة')}
+  });
+  $('#cbform').addEventListener('click',e=>{
+    if(e.target.dataset&&e.target.dataset.act==='cb-noimg'){photo='';$('#cb-prev').innerHTML='';$('#cb-img').value=''}
+  });
+  $('#cbform').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=$('#cb-name').value.trim(); if(!name){toast('اكتب الاسم');return}
+    const phones=[...document.querySelectorAll('#cb-phs .phrow')].map(r=>({n:r.querySelector('.ph-n').value.trim(),wa:r.querySelector('.ph-w').checked})).filter(p=>p.n);
+    const dType=$('#cb-dt').value, dVal=dType==='none'?0:num($('#cb-dv').value);
+    if(dType==='pct'&&dVal>100){toast('النسبة لازم تكون من 0 لـ 100');return}
+    const pay=num($('#cb-pay').value);
+    const nextNo=cbList().reduce((m,x)=>Math.max(m,x.no||0),0)+1;
+    const rec={...(b||{}),id:b?b.id:'c'+uid(),no:b?b.no:nextNo,name,age:$('#cb-age').value.trim(),address:$('#cb-addr').value.trim(),phones,photo,status:$('#cb-st').value,price:b?(num(b.price)||COURSE_PRICE):COURSE_PRICE,dType,dVal,notes:$('#cb-notes').value.trim(),payments:[...pays],ts:b?(b.ts||Date.now()):Date.now(),by:b?b.by:byWho()};
+    if(pay>0)rec.payments.push({id:uid(),amount:pay,date:today(),by:byWho(),ts:Date.now()});
+    const m=cbMath(rec);
+    if(m.paid>m.due+0.0001){toast('المدفوع أكبر من المطلوب بعد الخصم، راجع الأرقام',5000);return}
+    if(await cbSave(rec)){closeModal();toast(b?'اتحفظت التعديلات':'اتسجل الحجز')}
+  });
+}
+
+/* ---------- الإيصال (طباعة أو حفظ كـ PDF من نفس زرار الطباعة) ---------- */
+function openCourseReceipt(id){
+  const b=cbList().find(x=>x.id===id); if(!b)return;
+  const m=cbMath(b); S.modal={type:'cbreceipt',id};
+  const row=(l,v)=>v?`<div class="row"><span>${l}</span><span>${v}</span></div>`:'';
+  const phones=(b.phones||[]).filter(p=>p.n).map(p=>`<span class="num">${esc(p.n)}</span>`).join('، ');
+  const pays=(b.payments||[]).map(p=>`${fmt(p.amount)} ج (${dshow(p.date)})`).join(' + ');
+  showModal(`<div class="sheet" role="dialog" aria-modal="true"><div class="hd noprint"><h2>إيصال حجز</h2><button class="x" data-act="cb-back" data-id="${esc(id)}" aria-label="رجوع">✕</button></div>
+   <div class="receipt" dir="rtl"><div class="rh"><b>${esc(BRAND)}</b><span class="num">${esc(BRAND_PHONE)}</span></div>
+    <div class="rows">
+     ${row('رقم الإيصال',`<span class="mono">${esc(cbNo(b))}</span>`)}
+     ${row('التاريخ',dshow(today()))}
+     ${row('الاسم',esc(b.name))}
+     ${row('التليفون',phones)}
+     ${row('البيان','حجز كورس')}
+     <div class="row"><span>سعر الكورس</span><span>${money(m.price)}</span></div>
+     ${m.disc>0?`<div class="row"><span>الخصم${b.dType==='pct'?' ('+fmt(b.dVal)+'%)':''}</span><span>− ${money(m.disc)}</span></div><div class="row"><span>المطلوب بعد الخصم</span><span>${money(m.due)}</span></div>`:''}
+     <div class="row"><span>المدفوع</span><span>${money(m.paid)}</span></div>
+     ${pays?`<div class="row"><span>الدفعات</span><span>${pays}</span></div>`:''}
+     <div class="row total"><span>المتبقي</span><span>${money(m.left)}</span></div>
+    </div><div class="rfoot">شكرًا لثقتكم</div></div>
+   <div class="rbtns noprint"><button class="btn" data-act="print-receipt">🖨️ طباعة / حفظ PDF</button></div></div>`);
+}
+
+/* ---------- ربط التبويب بالتنقل والرسم (من غير ما نغيّر الدوال الأصلية) ---------- */
+const _cbBuildNav=buildNav;
+buildNav=function(){
+  _cbBuildNav();
+  if(!cbCan())return;
+  const n=$('#nav'); if(!n)return;
+  n.insertAdjacentHTML('beforeend',`<button class="tab ${S.tab==='courses'?'on':''}" data-tab="courses"><span class="ni">🎓</span><span class="tl">الكورسات</span></button>`);
+};
+const _cbRenderTab=renderTab;
+renderTab=function(){
+  if(S.tab==='courses'&&!cbCan())S.tab='devices';
+  if(S.tab!=='courses')return _cbRenderTab();
+  buildNav(); refreshLists();
+  $('#view').innerHTML=`<div class="tools"><input class="search" id="cb-q" type="search" placeholder="دور بالاسم أو الرقم أو العنوان"><button class="btn" data-act="cb-new">+ حجز</button></div><div id="cbSum"></div><div id="cbList"></div>`;
+  renderCourses();
+};
+const _cbRenderData=renderData;
+renderData=function(){
+  if(S.tab!=='courses')return _cbRenderData();
+  if(!$('#view')||!$('#cbList'))return;
+  _cm=null; refreshLists(); buildNav(); renderCourses();
+};
+
+document.addEventListener('input',e=>{ if(e.target.id==='cb-q')renderCourses(); });
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const a=b.dataset.act, id=b.dataset.id;
+  if(a==='cb-new')return openCourse(null);
+  if(a==='cb-open')return openCourse(id);
+  if(a==='cb-back')return openCourse(id);
+  if(a==='cb-receipt')return openCourseReceipt(id);
+  if(a==='cb-addph'){const box=$('#cb-phs'); if(box)box.insertAdjacentHTML('beforeend',cbPhoneRow({n:'',wa:false})); return}
+  if(a==='cb-rmph'){const r=b.closest('.phrow'); if(r)r.remove(); return}
+  if(a==='cb-delpay'){
+    armConfirm(b,async()=>{
+      const x=cbList().find(z=>z.id===id); if(!x)return;
+      const p=(x.payments||[]).find(z=>z.id===b.dataset.pid)||{};
+      if(await cbSave({...x,payments:(x.payments||[]).filter(z=>z.id!==b.dataset.pid)})){audit('حذف دفعة حجز كورس',fmt(p.amount)+' ج من '+(x.name||'')); openCourse(id); toast('اتحذفت الدفعة')}
+    });return;
+  }
+  if(a==='cb-del'){
+    armConfirm(b,async()=>{
+      const x=cbList().find(z=>z.id===id)||{};
+      if(await safe(()=>remove('courses',id))){audit('حذف حجز كورس',(x.name||'')+' '+cbNo(x)); closeModal(); toast('اتحذف الحجز')}
+    });return;
+  }
+});
+
 
 boot();
 })();
