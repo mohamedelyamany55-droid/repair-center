@@ -194,7 +194,7 @@ details.sec[open]>summary{margin-bottom:10px}
 a.btn{text-decoration:none;display:inline-block}
 
 /* v2.1: logo, tiles, bars, group sheet, appearance, motion */
-.brand{display:flex;align-items:center}
+.brand{display:flex;align-items:center;cursor:pointer}
 .logo{width:30px;height:30px;color:var(--accent);flex:none;margin-inline-end:8px}
 .loginwrap .brand .logo{width:34px;height:34px}
 .bar{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:6px}
@@ -665,169 +665,55 @@ body {
   flex-wrap: wrap;
 }
 
-/* ================= SHAPE 1: القائمة الجانبية يمين (أسلوب A3M الساطع) ================= */
-:root[data-shape="1"] {
-  --r-card: 15px;
+/* ================= أشكال القوائم الأربعة: تلقائي / جنب / فوق / تحت (زي برنامج التطريز) ================= */
+:root[data-shape] body{padding-top:0}
+:root[data-shape="top"] .nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+:root[data-shape="top"] .nav-in{overflow-x:auto;gap:7px;scrollbar-width:none;max-width:1240px;margin:0 auto}
+:root[data-shape="top"] .nav-in::-webkit-scrollbar{display:none}
+:root[data-shape="top"] .tab{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:13.5px;font-weight:800;white-space:nowrap}
+:root[data-shape="top"] .tab.on{background:linear-gradient(135deg,var(--p),var(--p2));border-color:var(--p);color:#fff}
+:root[data-shape="top"] .pill.urgent.nb{position:static;margin-inline-start:4px}
+:root[data-shape="top"] body{padding-top:62px}
+@media (max-width:859px){
+:root[data-shape="auto"] .nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+:root[data-shape="auto"] .nav-in{overflow-x:auto;gap:7px;scrollbar-width:none;max-width:1240px;margin:0 auto}
+:root[data-shape="auto"] .nav-in::-webkit-scrollbar{display:none}
+:root[data-shape="auto"] .tab{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:13.5px;font-weight:800;white-space:nowrap}
+:root[data-shape="auto"] .tab.on{background:linear-gradient(135deg,var(--p),var(--p2));border-color:var(--p);color:#fff}
+:root[data-shape="auto"] .pill.urgent.nb{position:static;margin-inline-start:4px}
+:root[data-shape="auto"] body{padding-top:62px}
 }
-@media (min-width: 860px) {
-  :root[data-shape="1"] body {
-    padding-inline-start: 248px;
-  }
-  :root[data-shape="1"] #app {
-    max-width: 1260px;
-    padding-bottom: 36px;
-  }
-  :root[data-shape="1"] .nav {
-    top: 0;
-    bottom: 0;
-    inset-inline-start: 0;
-    inset-inline-end: auto;
-    width: 240px;
-    height: 100vh;
-    border-top: 0;
-    border-inline-end: 1px solid var(--line);
-    align-items: stretch;
-    justify-content: flex-start;
-    padding: 18px 12px;
-    background: var(--surface);
-    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.04);
-  }
-  :root[data-shape="1"] .nav-in {
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-  }
-  :root[data-shape="1"] .tab {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    padding: 11px 14px;
-    border-radius: 13px;
-    border: 1.5px solid var(--line);
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 800;
-    text-align: right;
-  }
-  :root[data-shape="1"] .tab svg {
-    width: 20px;
-    height: 20px;
-  }
-  :root[data-shape="1"] .tab.on {
-    background: linear-gradient(135deg, var(--p), var(--p2));
-    border-color: var(--p);
-    color: #ffffff;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--p) 38%, transparent);
-  }
-  :root[data-shape="1"] .pill.urgent.nb {
-    position: static;
-    margin-inline-start: auto;
-  }
+:root[data-shape="side"] .nav{top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;width:64px;height:100vh;border-top:0;border-inline-end:1px solid var(--line);padding:10px 5px;align-items:flex-start;justify-content:flex-start;overflow-y:auto}
+:root[data-shape="side"] .nav-in{flex-direction:column;gap:6px;width:100%;max-width:none}
+:root[data-shape="side"] .tab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 2px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:11px;font-weight:800;text-align:center;white-space:normal}
+:root[data-shape="side"] .tab.on{background:linear-gradient(135deg,var(--p),var(--p2));border-color:var(--p);color:#fff}
+:root[data-shape="side"] .pill.urgent.nb{position:absolute;top:2px;inset-inline-start:2px;font-size:10px;padding:0 5px}
+:root[data-shape="side"] body{padding-inline-start:70px}
+@media (min-width:860px){
+:root[data-shape="side"] .nav{width:240px;padding:18px 12px}
+:root[data-shape="side"] .tab{flex-direction:row;justify-content:flex-start;gap:10px;padding:11px 14px;font-size:15px;white-space:nowrap;text-align:start}
+:root[data-shape="side"] .pill.urgent.nb{position:static;margin-inline-start:auto}
+:root[data-shape="side"] body{padding-inline-start:248px}
+:root[data-shape="side"] #app{max-width:1260px}
 }
-@media (max-width: 859px) {
-  :root[data-shape="1"] .nav {
-    position: sticky;
-    top: 0;
-    bottom: auto;
-    border-top: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 8px 10px;
-  }
-  :root[data-shape="1"] .nav-in {
-    overflow-x: auto;
-    gap: 7px;
-    scrollbar-width: none;
-  }
-  :root[data-shape="1"] .nav-in::-webkit-scrollbar {
-    display: none;
-  }
-  :root[data-shape="1"] .tab {
-    flex: none;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 13px;
-    border-radius: 12px;
-    border: 1.5px solid var(--line);
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 13.5px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  :root[data-shape="1"] .tab.on {
-    background: var(--p);
-    border-color: var(--p);
-    color: #ffffff;
-  }
+@media (min-width:860px){
+:root[data-shape="auto"] .nav{top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;width:64px;height:100vh;border-top:0;border-inline-end:1px solid var(--line);padding:10px 5px;align-items:flex-start;justify-content:flex-start;overflow-y:auto}
+:root[data-shape="auto"] .nav-in{flex-direction:column;gap:6px;width:100%;max-width:none}
+:root[data-shape="auto"] .tab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 2px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:11px;font-weight:800;text-align:center;white-space:normal}
+:root[data-shape="auto"] .tab.on{background:linear-gradient(135deg,var(--p),var(--p2));border-color:var(--p);color:#fff}
+:root[data-shape="auto"] .pill.urgent.nb{position:absolute;top:2px;inset-inline-start:2px;font-size:10px;padding:0 5px}
+:root[data-shape="auto"] .nav{width:240px;padding:18px 12px}
+:root[data-shape="auto"] .tab{flex-direction:row;justify-content:flex-start;gap:10px;padding:11px 14px;font-size:15px;white-space:nowrap;text-align:start}
+:root[data-shape="auto"] .pill.urgent.nb{position:static;margin-inline-start:auto}
+:root[data-shape="auto"] body{padding-inline-start:248px}
+:root[data-shape="auto"] #app{max-width:1260px}
 }
-
-/* ================= SHAPE 2: الشريط العلوي الزجاجي العصري (Modern Glass Studio) ================= */
-:root[data-shape="2"] {
-  --r-card: 22px;
-}
-:root[data-shape="2"] .nav {
-  position: sticky;
-  top: 6px;
-  bottom: auto;
-  max-width: 1240px;
-  margin: 0 auto 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(12px);
-  padding: 6px 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-:root[data-shape="2"] #app {
-  padding-bottom: 32px;
-}
-:root[data-shape="2"] .nav-in {
-  overflow-x: auto;
-  gap: 6px;
-  justify-content: center;
-  scrollbar-width: none;
-}
-:root[data-shape="2"] .tab {
-  flex: none;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-:root[data-shape="2"] .tab.on {
-  background: linear-gradient(135deg, var(--p), var(--p2));
-  color: #ffffff;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--p) 35%, transparent);
-}
-:root[data-shape="2"] .k5 {
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-}
-:root[data-shape="2"] .kt.late {
-  grid-column: auto;
-}
-
-/* ================= SHAPE 3: الشريط السفلي المدمج المطور (Classic Dock Pro) ================= */
-:root[data-shape="3"] {
-  --r-card: 12px;
-}
-:root[data-shape="3"] .nav {
-  border-top: 2px solid var(--p);
-  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
-}
-:root[data-shape="3"] .tab.on {
-  background: color-mix(in srgb, var(--p) 12%, transparent);
-  border-radius: 12px;
-}
+/* تحت: الشريط السفلي */
+:root[data-shape="bottom"] .nav{border-top:2px solid var(--p);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+:root[data-shape="bottom"] .nav-in{overflow-x:auto;gap:4px;scrollbar-width:none;max-width:1240px}
+:root[data-shape="bottom"] .nav-in::-webkit-scrollbar{display:none}
+:root[data-shape="bottom"] .tab{flex:1 0 64px;font-size:11px;border-radius:12px}
+:root[data-shape="bottom"] .tab.on{background:color-mix(in srgb,var(--p) 12%,transparent)}
 
 </style>
 
@@ -835,10 +721,11 @@ body {
   <header class="top">
     <div class="brand" id="brandTop"></div>
     <div class="right" id="topCapsules">
-      <div class="shape-switch" role="group" aria-label="اختيار شكل الواجهة">
-        <button type="button" data-act="set-shape" data-shape="1" title="شكل ١: قائمة جانبية يمين + سطوع A3M">📐 شكل ١</button>
-        <button type="button" data-act="set-shape" data-shape="2" title="شكل ٢: كروت عريضة وشريط علوي">✨ شكل ٢</button>
-        <button type="button" data-act="set-shape" data-shape="3" title="شكل ٣: شريط سفلي مدمج">📱 شكل ٣</button>
+      <div class="shape-switch" role="group" aria-label="اختيار شكل القوائم">
+        <button type="button" data-act="set-shape" data-shape="auto" title="تلقائي: جنب على الشاشة الكبيرة وفوق على الموبايل">🔄 تلقائي</button>
+        <button type="button" data-act="set-shape" data-shape="side" title="القائمة في الجنب">◧ جنب</button>
+        <button type="button" data-act="set-shape" data-shape="top" title="القائمة فوق">⬒ فوق</button>
+        <button type="button" data-act="set-shape" data-shape="bottom" title="القائمة تحت">⬓ تحت</button>
       </div>
       <button class="cap-btn" data-act="usearch" aria-label="بحث شامل" type="button" title="بحث شامل في كل البرنامج">🔎</button>
       <button class="cap-btn" data-act="quick-theme" id="themeBtn" type="button" title="تبديل الوضع الليلي / النهاري">🌙 ليلي</button>
@@ -902,15 +789,16 @@ const FONTS={
  kufi:{n:'Reem Kufi (كوفي هندسي)',b:"'Cairo','IBM Plex Sans Arabic',sans-serif",d:"'Reem Kufi','Cairo',sans-serif"}
 };
 const SHAPES={
- '1':{n:'الشكل ١: جانبي يمين (أسلوب A3M)',desc:'القائمة في الجنب اليمين مع ألوان ساطعة وإيموشنات بارزة'},
- '2':{n:'الشكل ٢: استوديو علوي حديث',desc:'شريط تنقل علوي عائم مع كروت إحصائيات عريضة'},
- '3':{n:'الشكل ٣: كلاسيكي سفلي مدمج',desc:'شريط سفلي سريع مناسب للموبايل والاستخدام بيد واحدة'}
+ 'auto':{n:'🔄 تلقائي',desc:'القائمة في الجنب على الشاشة الكبيرة، وفوق على الموبايل'},
+ 'side':{n:'◧ جنب',desc:'القائمة دايمًا في الجنب (أيقونات على الموبايل، وكاملة على الكمبيوتر)'},
+ 'top':{n:'⬒ فوق',desc:'القائمة شريط ثابت فوق على كل الأجهزة'},
+ 'bottom':{n:'⬓ تحت',desc:'شريط سفلي سريع مناسب للموبايل والاستخدام بيد واحدة'}
 };
-let PREFS={color:'green',mode:'light',font:'cairo',shape:'1'};
+let PREFS={color:'green',mode:'light',font:'cairo',shape:'auto'};
 try{Object.assign(PREFS,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch(e){}
 if(!PAL[PREFS.color])PREFS.color='green';
 if(!FONTS[PREFS.font])PREFS.font='cairo';
-if(!SHAPES[PREFS.shape])PREFS.shape='1';
+{const mg={'1':'auto','2':'top','3':'bottom'}; if(mg[PREFS.shape])PREFS.shape=mg[PREFS.shape]; if(!SHAPES[PREFS.shape])PREFS.shape='auto';}
 const darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function applyPrefs(){
   const r=document.documentElement;
@@ -927,8 +815,8 @@ function applyPrefs(){
   const f=FONTS[PREFS.font]||FONTS.cairo;
   r.style.setProperty('--f-body',f.b);
   r.style.setProperty('--f-display',f.d);
-  r.setAttribute('data-shape',PREFS.shape||'1');
-  document.querySelectorAll('[data-act="set-shape"]').forEach(b=>b.classList.toggle('on',b.dataset.shape===String(PREFS.shape||'1')));
+  r.setAttribute('data-shape',PREFS.shape||'auto');
+  document.querySelectorAll('[data-act="set-shape"]').forEach(b=>b.classList.toggle('on',b.dataset.shape===String(PREFS.shape||'auto')));
   const tb=document.getElementById('themeBtn');
   if(tb)tb.innerHTML=dark?'☀️ نهاري':'🌙 ليلي';
 }
@@ -3256,8 +3144,17 @@ function custMap(){
     const ts=d.createdAt||0; if(ts>=o.last){o.last=ts;o.name=d.customer||o.name;o.phone=d.phone||o.phone}
     if(!o.name)o.name=d.customer||''; if(!o.phone)o.phone=d.phone||'';
   });
+  slist('custbook','items').forEach(a=>{
+    if(!a||!a.key)return;
+    const o=m[a.key]||(m[a.key]={key:a.key,name:a.name||'',phone:a.phone||'',list:[],done:0,last:a.last||0});
+    o.pv=(o.pv||0)+(a.visits||0); o.done+=(a.done||0); o.ars=(o.ars||0)+(a.rs||0); o.arn=(o.arn||0)+(a.rn||0);
+    if(!o.name)o.name=a.name||''; if(!o.phone)o.phone=a.phone||''; if((a.last||0)>(o.last||0))o.last=a.last;
+  });
   return m;
 }
+const visitsOf=c=>c.list.length+(c.pv||0);
+const ratingOf=c=>{let s=c.ars||0,n=c.arn||0; c.list.forEach(d=>{if(d.rating){s+=d.rating;n++}}); return n?{avg:s/n,n}:null};
+const ratingTxt=c=>{const r=ratingOf(c); return r?r.avg.toFixed(1)+'★':'بدون تقييم'};
 const cmap=()=>_cm||(_cm=custMap());
 const isStarCust=c=>c&&c.done>=loyEvery();
 const starOf=d=>{const c=cmap()[custKey(d)]; return isStarCust(c)};
@@ -3954,8 +3851,8 @@ function waBlock(d){
 /* ---------- customers database ---------- */
 function renderCustList(){
   const el=$('#cuList'); if(!el)return; const inp=$('#cu-q'); const q=(inp&&inp.value||'').trim().toLowerCase(), qd=digits(q);
-  const all=Object.values(cmap()).filter(c=>!q||String(c.name).toLowerCase().includes(q)||(qd&&digits(c.phone).includes(qd))).sort((a,b)=>b.list.length-a.list.length||String(a.name).localeCompare(String(b.name),'ar'));
-  el.innerHTML=all.length?all.slice(0,80).map(c=>`<div class="item"><button class="t" data-act="cust-open" data-key="${esc(c.key)}" style="background:none;border:0;text-align:start;padding:0;cursor:pointer;color:inherit"><b>${isStarCust(c)?'<span class="star">★</span>':''}${esc(c.name||'بدون اسم')}</b><div>${esc(c.phone||'بدون رقم')}</div></button><span class="num" title="عدد الزيارات">${c.list.length} زيارة</span></div>`).join(''):'<div class="empty" style="border:0"><b>مفيش عملاء</b>العملاء بيتسجلوا تلقائي من الأجهزة.</div>';
+  const all=Object.values(cmap()).filter(c=>!q||String(c.name).toLowerCase().includes(q)||(qd&&digits(c.phone).includes(qd))).sort((a,b)=>visitsOf(b)-visitsOf(a)||String(a.name).localeCompare(String(b.name),'ar'));
+  el.innerHTML=all.length?all.slice(0,80).map(c=>`<div class="item"><button class="t" data-act="cust-open" data-key="${esc(c.key)}" style="background:none;border:0;text-align:start;padding:0;cursor:pointer;color:inherit"><b>${isStarCust(c)?'<span class="star">★</span>':''}${esc(c.name||'بدون اسم')}</b><div>${esc(c.phone||'بدون رقم')}</div></button><span class="num" title="عدد الأجهزة والتقييم">${visitsOf(c)} جهاز · ${ratingTxt(c)}</span></div>`).join(''):'<div class="empty" style="border:0"><b>مفيش عملاء</b>العملاء بيتسجلوا تلقائي من الأجهزة.</div>';
 }
 function openCustomers(){
   S.modal={type:'cust'};
@@ -3968,9 +3865,10 @@ function openCust(key,days){
   const created=d=>d.createdAt?iso(new Date(d.createdAt)):(d.entryDate||'');
   const vis=c.list.filter(d=>created(d)>=cut).length;
   const list=[...c.list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(!list.length&&c.last)list.push({createdAt:c.last});
   const rem=Math.max(0,loyEvery()-(c.done%loyEvery()));
   showModal(sheetHtml(`${isStarCust(c)?'<span class="star">★</span>':''}${esc(c.name||'بدون اسم')}`,`
-   <div class="box"><div class="rows"><div class="row"><span>التليفون</span><span class="num">${esc(c.phone||'—')}</span></div><div class="row"><span>كل الزيارات</span><span class="num">${c.list.length}</span></div><div class="row"><span>أجهزة اتسلمت</span><span class="num">${c.done}</span></div><div class="row"><span>آخر زيارة</span><span>${list[0]?dshow(created(list[0])):'—'}</span></div><div class="row"><span>⭐ مكافأة الولاء</span><span>${isStarCust(c)&&c.done%loyEvery()===0?'وصل للمكافأة':'باقي '+rem+' جهاز'}</span></div></div></div>
+   <div class="box"><div class="rows"><div class="row"><span>التليفون</span><span class="num">${esc(c.phone||'—')}</span></div><div class="row"><span>كل الأجهزة (الزيارات)</span><span class="num">${visitsOf(c)}</span></div><div class="row"><span>التقييم</span><span>${ratingTxt(c)}</span></div><div class="row"><span>أجهزة اتسلمت</span><span class="num">${c.done}</span></div><div class="row"><span>آخر زيارة</span><span>${list[0]?dshow(created(list[0])):'—'}</span></div><div class="row"><span>⭐ مكافأة الولاء</span><span>${isStarCust(c)&&c.done%loyEvery()===0?'وصل للمكافأة':'باقي '+rem+' جهاز'}</span></div></div></div>
    <div class="chips" style="flex-wrap:wrap;overflow:visible">${[30,90,180,365].map(n=>`<button class="chip ${days===n?'on':''}" data-act="cust-days" data-key="${esc(key)}" data-days="${n}">${n===365?'سنة':n===180?'6 شهور':n===90?'3 شهور':'شهر'}</button>`).join('')}</div>
    <div class="hint" style="margin-bottom:8px">زيارات في الفترة دي: <b class="num">${vis}</b></div>
    ${digits(c.phone)?`<div class="acts"><a class="btn soft sm" href="tel:${esc(digits(c.phone))}">📞 اتصال</a>${isAdmin?`<button class="btn soft sm" data-act="msg-compose" data-key="${esc(key)}" data-st="after">⭐ تقييم</button><button class="btn soft sm" data-act="msg-compose" data-key="${esc(key)}" data-st="m3">🔧 فحص 3 شهور</button><button class="btn soft sm" data-act="msg-compose" data-key="${esc(key)}" data-st="m6">👋 رجوع 6 شهور</button>${isStarCust(c)?`<button class="btn sm" data-act="msg-compose" data-key="${esc(key)}" data-st="thanks">⭐ شكر وخصم</button>`:''}`:''}</div>`:''}
@@ -4015,7 +3913,7 @@ function renderUS(){
   const sec=(t,rows)=>rows.length?`<h3 style="margin-top:10px">${t}</h3><div class="box">${rows.join('')}</div>`:'';
   const r=(act,idAttr,t,s)=>`<div class="item"><button class="t" data-act="${act}" ${idAttr} style="background:none;border:0;text-align:start;padding:0;cursor:pointer;color:inherit"><b>${t}</b><div>${s}</div></button></div>`;
   const html=sec('📱 الأجهزة',ds.map(d=>r('open-dev',`data-id="${esc(d.id)}"`,`${starHtml(d)}${esc(d.customer||'بدون اسم')} · ${devNo(d)}`,`${esc(d.model||'')} · ${(STM[d.status]||STM.wait).l}`)))
-   +sec('👥 العملاء',cs.map(c=>r('cust-open',`data-key="${esc(c.key)}"`,`${isStarCust(c)?'★ ':''}${esc(c.name||'')}`,`${esc(c.phone||'')} · ${c.list.length} زيارة`)))
+   +sec('👥 العملاء',cs.map(c=>r('cust-open',`data-key="${esc(c.key)}"`,`${isStarCust(c)?'★ ':''}${esc(c.name||'')}`,`${esc(c.phone||'')} · ${visitsOf(c)} جهاز`)))
    +sec('📦 المخزون',st.map(i=>r('open-item',`data-id="${esc(i.id)}"`,esc(i.name),`${esc(catLabel(i.category||''))}${i.model?' · '+esc(i.model):''} · ${num(i.qty)} قطعة`)))
    +sec('📚 المرجع',kb.map(x=>r('kb-open',`data-id="${esc(x.id)}"`,esc(x.title||''),esc(x.model||''))));
   el.innerHTML=html||'<div class="empty" style="border:0"><b>مفيش نتايج</b>جرب كلمة تانية.</div>';
@@ -4057,7 +3955,7 @@ function renderSettings(){
     <button class="btn" type="submit">حفظ الإعدادات</button></form></div>
   <button class="btn soft" data-act="guide-open" style="width:100%;margin-bottom:12px">📖 دليل المستخدم</button>
   ${appearanceHtml()}<div class="box"><h2>نسخة احتياطية</h2><div class="hint" style="margin-bottom:10px">نزّل نسخة من البيانات على جهازك وخليها في مكان آمن (البرنامج هيفكرك أول كل شهر). الملف الكامل للاحتياط، وملف الأجهزة بيفتح في إكسيل.</div><div class="acts"><button class="btn soft" data-act="backup-json">نسخة كاملة (JSON)</button><button class="btn soft" data-act="backup-csv">الأجهزة (Excel)</button></div></div>`+usersHtml()+auditHtml()+
-  `<div class="box"><h2>الوضع الافتراضي للبرنامج</h2><div class="hint" style="margin-bottom:10px">بيمسح كل بيانات البرنامج نهائيًا ويرجّعه فاضي. الحسابات المسجلة بتفضل.</div><button class="btn danger" data-act="reset-open" style="width:100%">الوضع الافتراضي للبرنامج</button></div>`;
+  `<div class="box"><h2>الوضع الافتراضي للبرنامج</h2><div class="hint" style="margin-bottom:10px">بيصفّر الحسابات بس عشان تبدأ صفحة جديدة. المخزون وأسماء العملاء وحجوزات الكورسات والأجهزة اللي لسه ما اتسلمتش بيفضلوا.</div><button class="btn danger" data-act="reset-open" style="width:100%">الوضع الافتراضي للبرنامج</button></div>`;
   if(!canWipe()){const rb=document.querySelector('[data-act="reset-open"]'); if(rb&&rb.closest('.box'))rb.closest('.box').remove()}
   $('#setform').addEventListener('submit',async e=>{e.preventDefault();
     const days=Math.max(1,Math.round(num($('#s-days').value))||7);
@@ -4073,16 +3971,40 @@ const canWipe=()=>{const m=cache.members.find(x=>x.id===(session&&session.user&&
 function openReset(){
   if(!canWipe()){toast('مفيش صلاحية للعملية دي');return}
   S.modal={type:'reset'};
-  showModal(sheetHtml('⚠️ الوضع الافتراضي للبرنامج',`<div class="box"><b>هتمسح قاعدة بيانات البرنامج بالكامل وترجّعه للوضع الافتراضي.</b><div class="hint" style="margin-top:6px">كل الأجهزة والمخزون والحسابات والحضور هتتمسح ومش هترجع. الحسابات المسجلة بتفضل.</div></div><div class="acts"><button class="btn danger" data-act="reset-go" style="flex:1">موافق، امسح</button><button class="btn soft" data-act="close" style="flex:1">إلغاء</button></div>`));
+  showModal(sheetHtml('⚠️ الوضع الافتراضي للبرنامج',`<div class="box"><b>هتصفّر الحسابات وتبدأ صفحة جديدة نضيفة.</b>
+   <div class="hint" style="margin-top:8px"><b>هيتمسح:</b> الدخل والمصروفات وخسائر الصيانة والديون والجرد والتحويلات وحركات المرتبات (سلف وخصومات) والرصيد الافتتاحي، والأجهزة اللي اتسلمت.</div>
+   <div class="hint" style="margin-top:6px"><b>مش هيتمسح:</b> المخزون (الشاشات والبطاريات والـ IC وغيرها)، العدد والأدوات، أسماء العملاء وأرقامهم وتقييمهم وعدد أجهزتهم، حجوزات الكورسات، الأجهزة اللي لسه ما اتسلمتش، المستخدمين، الإعدادات، والمرجع.</div>
+   <div class="hint" style="margin-top:6px">العملية دي مش بترجع. نزّل نسخة احتياطية قبلها لو عايز.</div></div>
+   <div class="acts"><button class="btn danger" data-act="reset-go" style="flex:1">موافق، صفّر الحسابات</button><button class="btn soft" data-act="close" style="flex:1">إلغاء</button></div>`));
 }
 async function doReset(){
   if(!canWipe()){toast('مفيش صلاحية للعملية دي');return}
-  const skip=new Set(['members','creds']);
+  const btn=document.querySelector('[data-act="reset-go"]'); if(btn){btn.disabled=true;btn.textContent='جاري التصفير...'}
   try{
-    for(const c of COLS){ if(skip.has(c))continue; await http('/rest/v1/docs?collection=eq.'+encodeURIComponent(c),{method:'DELETE',headers:{Prefer:'return=minimal'}}); }
-    COLS.forEach(c=>{ if(!skip.has(c))cache[c]=[] });
-    closeModal(); toast('رجع البرنامج للوضع الافتراضي'); renderData(); setTimeout(()=>{try{location.reload()}catch(e){}},1500);
-  }catch(e){ console.warn(e); toast('المسح ماتمش، مفيش صلاحية أو النت فاصل',5000); }
+    /* 1) نحفظ العملاء الأول (الاسم والتليفون والعدد والتقييم) قبل ما نمسح الأجهزة اللي اتسلمت */
+    const gone=cache.devices.filter(d=>d.status==='done');
+    const arch=new Map(slist('custbook','items').map(x=>[x.key,{...x}]));
+    gone.forEach(d=>{
+      const k=custKey(d); if(!k||k==='n:')return;
+      const o=arch.get(k)||{key:k,name:'',phone:'',visits:0,done:0,rs:0,rn:0,last:0};
+      o.visits=(o.visits||0)+1; o.done=(o.done||0)+1;
+      if(d.rating){o.rs=(o.rs||0)+d.rating;o.rn=(o.rn||0)+1}
+      const ts=d.createdAt||0; if(ts>=(o.last||0)){o.last=ts;o.name=d.customer||o.name;o.phone=d.phone||o.phone}
+      if(!o.name)o.name=d.customer||''; if(!o.phone)o.phone=d.phone||'';
+      arch.set(k,o);
+    });
+    await put('settings','custbook',{items:[...arch.values()]});
+    /* 2) نمسح الحسابات بس */
+    const del=(col,filter)=>http('/rest/v1/docs?collection=eq.'+encodeURIComponent(col)+(filter||''),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    await del('expenses'); await del('losses'); await del('fin_settings');
+    await del('settings','&id=in.(incomes,debts,drawer,transfers)');
+    for(const d of gone){ await del('devices','&id=eq.'+encodeURIComponent(d.id)); }
+    const pr=sdoc('payroll'); if(pr&&pr.id)await put('settings','payroll',{...stripId(pr),moves:[]});
+    cache.expenses=[]; cache.losses=[]; cache.fin_settings=[];
+    cache.settings=cache.settings.filter(x=>!['incomes','debts','drawer','transfers'].includes(x.id));
+    const gid=new Set(gone.map(d=>d.id)); cache.devices=cache.devices.filter(d=>!gid.has(d.id));
+    closeModal(); toast('اتصفّرت الحسابات. بداية جديدة'); renderData(); setTimeout(()=>{try{location.reload()}catch(e){}},1500);
+  }catch(e){ console.warn(e); toast('التصفير ماتمش كامل، مفيش صلاحية أو النت فاصل. راجع البيانات قبل ما تعيد',6000); closeModal(); loadAll(); }
 }
 function maybeBackupPrompt(){
   if(!isAdmin||S.modal||!backupDue())return;
@@ -4198,6 +4120,11 @@ function buildNav(){
   applyPrefs();
 }
 
+document.addEventListener('click',e=>{
+  const br=e.target.closest('#brandTop'); if(!br)return;
+  if(S.modal)closeModal();
+  S.tab='devices'; renderTab(); try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}
+});
 function updateBrandHeader(){
   const b=document.getElementById('brandTop');
   if(!b)return;
@@ -4229,7 +4156,7 @@ renderDash = function(){
     const row=(l,v,c)=>`<div class="row"><span>${l}</span><span class="${c||''}">${v}</span></div>`;
     adm=`<details class="box sec" data-k="dashadm" ${S.open.dashadm?'open':''}><summary>💰 ملخص حسابات النهاردة السريع</summary><div class="rows">${row('💵 اتقبض النهاردة',money(collectedT))}${row('🧾 مصروفات النهاردة',expT?'− '+money(expT):money(0),expT?'crit':'')}${row('📈 ربح النهاردة (بعد القطع)',money(profit),profit>=0?'good':'crit')}</div></details>`;
   }
-  const shapeInfo = SHAPES[PREFS.shape||'1'];
+  const shapeInfo = SHAPES[PREFS.shape||'auto'];
   el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
     <div class="greet" style="margin:0">${greet} 👋</div>
     <span class="pill st-check" style="cursor:pointer" data-act="open-appearance">🎨 ${esc(shapeInfo.n)} • اضغط للتغيير</span>
@@ -4245,14 +4172,14 @@ appearanceHtml = function(){
       <div>${esc(v.n)}</div>
     </button>`;
   }).join('');
-  const shapeCards=Object.entries(SHAPES).map(([k,v])=>`<button type="button" class="shape-card ${String(PREFS.shape||'1')===k?'on':''}" data-pref="shape" data-v="${k}">
-    <b>${k==='1'?'📐':k==='2'?'✨':'📱'} ${esc(v.n)}</b>
+  const shapeCards=Object.entries(SHAPES).map(([k,v])=>`<button type="button" class="shape-card ${String(PREFS.shape||'auto')===k?'on':''}" data-pref="shape" data-v="${k}">
+    <b>${esc(v.n)}</b>
     <span>${esc(v.desc)}</span>
   </button>`).join('');
   const fontChips=Object.entries(FONTS).map(([k,v])=>`<button type="button" class="chip ${PREFS.font===k?'on':''}" style="font-family:${v.b}" data-pref="font" data-v="${k}">🔤 ${esc(v.n)}</button>`).join('');
   const modeChips=[['light','☀️ نهاري'],['dark','🌙 ليلي'],['auto','🔄 تلقائي']].map(([v,l])=>`<button type="button" class="chip ${PREFS.mode===v?'on':''}" data-pref="mode" data-v="${v}">${l}</button>`).join('');
   return `<div class="box">
-    <h3>✨ شكل وتخطيط الواجهة (٣ أشكال)</h3>
+    <h3>✨ شكل القوائم (٤ أشكال)</h3>
     <div class="hint" style="margin-bottom:8px">اختار الشكل اللي يريح عينك في الشغل، وكلهم شغالين على نفس قاعدة البيانات بالظبط:</div>
     <div class="shapes-grid">${shapeCards}</div>
     <h3 style="margin-top:12px">🎨 السمات والألوان الساطعة</h3>
