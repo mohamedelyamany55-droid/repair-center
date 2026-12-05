@@ -720,6 +720,20 @@ body {
 :root[data-shape="bottom"] .tab{flex:1 0 64px;font-size:11px;border-radius:12px}
 :root[data-shape="bottom"] .tab.on{background:color-mix(in srgb,var(--p) 12%,transparent)}
 
+
+/* مؤشر الدفع في الكورسات: ألوان واضحة وخط كبير */
+.cbhead{font-size:17px;font-weight:800;margin-bottom:4px}
+.cbtot{font-size:15px;font-weight:700;color:var(--muted);margin-top:10px}
+.cbpay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.cbpay>div{border-radius:14px;padding:10px 8px;text-align:center;color:#fff;font-weight:800;line-height:1.25}
+.cbpay small{display:block;font-size:15px;font-weight:800;opacity:.97}
+.cbpay b{display:block;font-size:24px;font-weight:900;direction:ltr}
+.cbpay .pd{background:#15803d}
+.cbpay .pd.zero{background:#64748b}
+.cbpay .ow{background:#c62828}
+.cbbar{height:14px;border-radius:99px;background:#fca5a5;overflow:hidden;margin-top:10px}
+.cbbar i{display:block;height:100%;background:#16a34a;border-radius:99px}
+.cbpct{font-size:14px;font-weight:700;color:var(--muted);margin-top:4px;text-align:center}
 </style>
 
 <div id="app" dir="rtl">
@@ -4359,6 +4373,14 @@ const cbAll=()=>(cache.courses||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
 const cbList=()=>cbAll().filter(x=>x.kind!=='inq');
 const cqList=()=>cbAll().filter(x=>x.kind==='inq');
 let cbView='book';
+/* مؤشر الدفع: مربع أخضر (دفع) + مربع أحمر (عليه) + شريط تقدم، بخط كبير */
+function cbPayBlocks(m){
+  const pct=m.due>0?Math.min(100,Math.round(m.paid/m.due*100)):100;
+  const done=m.left<=0;
+  return `<div class="cbtot">الإجمالي ${money(m.due)}</div>
+  <div class="cbpay"><div class="pd${m.paid>0?'':' zero'}"><small>✅ دفع</small><b>${money(m.paid)}</b></div><div class="${done?'pd':'ow'}"><small>${done?'🎉 خالص':'⏳ عليه'}</small><b>${done?money(0):money(m.left)}</b></div></div>
+  <div class="cbbar" role="img" aria-label="اتدفع ${pct}%"><i style="width:${pct}%"></i></div><div class="cbpct">${pct}% اتدفع</div>`;
+}
 /* أرقام الموبايل + أيقونة واتساب تفتح المحادثة مباشرة */
 const cbWaIcon=n=>{const u=waLink(n,''); return u?`<a class="cbwa" href="${esc(u)}" target="_blank" rel="noopener" data-act="cb-wa" title="افتح واتساب" aria-label="افتح واتساب">💬</a>`:''};
 const cbPhonesHtml=ph=>{const l=(ph||[]).filter(p=>p.n); return l.length?l.map(p=>`<span class="cbph"><span class="num">${esc(p.n)}</span>${cbWaIcon(p.n)}</span>`).join(' '):'بدون رقم'};
@@ -4402,7 +4424,7 @@ function renderCourses(){
   const all=cbList();
   const booked=all.filter(b=>b.status==='تم الحجز');
   const tot=booked.reduce((a,b)=>{const m=cbMath(b);a.paid+=m.paid;a.left+=m.left;return a},{paid:0,left:0});
-  sum.innerHTML=`<div class="box"><div class="rows"><div class="row"><span>عدد الحجوزات (تم الحجز)</span><span class="num">${booked.length}</span></div><div class="row"><span>اتدفع</span><span class="good">${money(tot.paid)}</span></div><div class="row"><span>المتبقي عند الناس</span><span class="${tot.left>0?'crit':'good'}">${money(tot.left)}</span></div></div></div>`;
+  sum.innerHTML=`<div class="box"><div class="cbhead">عدد الحجوزات (تم الحجز): <span class="num">${booked.length}</span></div>${cbPayBlocks({due:tot.paid+tot.left,paid:tot.paid,left:tot.left})}</div>`;
   const l=all.filter(b=>!q||String(b.name||'').toLowerCase().includes(q)||String(b.address||'').toLowerCase().includes(q)||(qd&&(b.phones||[]).some(p=>digits(p.n).includes(qd))));
   el.innerHTML=l.length?`<div class="list">${l.map(b=>{
     const m=cbMath(b), ok=b.status==='تم الحجز';
@@ -4410,7 +4432,7 @@ function renderCourses(){
     const pic=b.photo?`<img src="${esc(b.photo)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none">`:'<span style="font-size:30px;flex:none">🎓</span>';
     return `<div class="card" role="button" tabindex="0" data-act="cb-open" data-id="${esc(b.id)}"><div class="r"><span class="tag">${cbNo(b)}</span><span class="pill ${ok?'st-ready':'st-wait'}">${esc(b.status||'')}</span></div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:6px">${pic}<div style="min-width:0"><div class="cust" style="margin:0">${esc(b.name||'')}</div><div class="sub">${ph}${b.age?' · '+esc(b.age)+' سنة':''}</div></div></div>
-      <div class="meta"><span>مدفوع ${fmt(m.paid)} · متبقي ${fmt(m.left)}</span><span class="price">${money(m.due)}</span></div></div>`}).join('')}</div>`
+      ${cbPayBlocks(m)}</div>`}).join('')}</div>`
     :`<div class="empty"><b>${all.length?'مفيش نتايج':'مفيش حجوزات لسه'}</b>${all.length?'جرب كلمة تانية.':'دوس "+ حجز" وسجّل أول حجز كورس.'}</div>`;
 }
 
@@ -4481,7 +4503,7 @@ function openCourse(id){
     const t=$('#cb-dt').value, dv=num($('#cb-dv').value);
     const m=cbMath({price:b?b.price:COURSE_PRICE,dType:t,dVal:t==='none'?0:dv,payments:[...pays,{amount:num($('#cb-pay').value)}]});
     const r=(l,x,c)=>`<div class="row"><span>${l}</span><span class="${c||''}">${x}</span></div>`;
-    $('#cb-live').innerHTML=`<div class="rows">${m.disc>0?r('الخصم','− '+money(m.disc),'crit')+r('المطلوب بعد الخصم',money(m.due)):''}${r('المدفوع',money(m.paid))}<div class="row total"><span>المتبقي</span><span class="${m.left>0?'crit':'good'}">${money(m.left)}</span></div></div>`;
+    $('#cb-live').innerHTML=`${m.disc>0?`<div class="rows">${r('الخصم','− '+money(m.disc),'crit')}${r('المطلوب بعد الخصم',money(m.due))}</div>`:''}${cbPayBlocks(m)}`;
   };
   live();
   $('#cbform').addEventListener('input',live);
