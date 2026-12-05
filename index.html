@@ -2981,7 +2981,7 @@ document.addEventListener('click',async e=>{
 /* ================= v2.1: groups, who-did-it, audit, appearance ================= */
 const byWho=()=>{const n=myMemberName(); return n&&n!=='—'?String(n).split('@')[0]:''};
 async function audit(action,text){
-  try{ await http('/rest/v1/docs?on_conflict=collection,id',{method:'POST',body:{collection:'audit',id:newId(),data:{ts:Date.now(),by:byWho(),action,text:String(text||'')}},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}}); }
+  try{ await http('/rest/v1/docs?on_conflict=collection,id',{method:'POST',body:{collection:'audit',id:newId(),data:{ts:Date.now(),uid:(session&&session.user&&session.user.id)||'',by:byWho(),action,text:String(text||'')}},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}}); }
   catch(e){ console.warn('audit',e); }
 }
 function rangeOf(p,r){
