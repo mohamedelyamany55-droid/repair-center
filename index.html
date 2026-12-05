@@ -1,4 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* أيقونة واتساب جنب الرقم (الكورسات) */
+.cbph{display:inline-flex;align-items:center;gap:5px;margin-inline-end:6px}
+.cbwa{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#25d366;color:#fff;font-size:15px;line-height:1;text-decoration:none;border:0;cursor:pointer;flex:none}
+.cbwa:hover{filter:brightness(.95)}
+</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <title>4G Academy — نظام إدارة الصيانة الاحترافي</title>
 <style>
@@ -4350,7 +4355,13 @@ if(!SS.get()){
 const COURSE_PRICE=6000;
 const CB_STATUS=['تم الحجز','لسه ما حجزش'];
 const cbCan=()=>isAdmin||canFin;
-const cbList=()=>(cache.courses||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+const cbAll=()=>(cache.courses||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+const cbList=()=>cbAll().filter(x=>x.kind!=='inq');
+const cqList=()=>cbAll().filter(x=>x.kind==='inq');
+let cbView='book';
+/* أرقام الموبايل + أيقونة واتساب تفتح المحادثة مباشرة */
+const cbWaIcon=n=>{const u=waLink(n,''); return u?`<a class="cbwa" href="${esc(u)}" target="_blank" rel="noopener" data-act="cb-wa" title="افتح واتساب" aria-label="افتح واتساب">💬</a>`:''};
+const cbPhonesHtml=ph=>{const l=(ph||[]).filter(p=>p.n); return l.length?l.map(p=>`<span class="cbph"><span class="num">${esc(p.n)}</span>${cbWaIcon(p.n)}</span>`).join(' '):'بدون رقم'};
 const cbNo=b=>'#C'+String(b.no||0).padStart(4,'0');
 const cbSave=rec=>safe(()=>put('courses',rec.id,stripId(rec)));
 
@@ -4386,6 +4397,7 @@ function cbReadPhoto(file){
 /* ---------- الشاشة الرئيسية للتبويب ---------- */
 function renderCourses(){
   const sum=$('#cbSum'), el=$('#cbList'); if(!el||!sum)return;
+  if(cbView==='inq')return renderInquiries(sum,el);
   const qi=$('#cb-q'), q=(qi&&qi.value||'').trim().toLowerCase(), qd=digits(q);
   const all=cbList();
   const booked=all.filter(b=>b.status==='تم الحجز');
@@ -4394,18 +4406,52 @@ function renderCourses(){
   const l=all.filter(b=>!q||String(b.name||'').toLowerCase().includes(q)||String(b.address||'').toLowerCase().includes(q)||(qd&&(b.phones||[]).some(p=>digits(p.n).includes(qd))));
   el.innerHTML=l.length?`<div class="list">${l.map(b=>{
     const m=cbMath(b), ok=b.status==='تم الحجز';
-    const ph=(b.phones||[]).filter(p=>p.n).map(p=>`<span class="num">${esc(p.n)}</span>${p.wa?' 🟢':''}`).join(' · ')||'بدون رقم';
+    const ph=cbPhonesHtml(b.phones);
     const pic=b.photo?`<img src="${esc(b.photo)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none">`:'<span style="font-size:30px;flex:none">🎓</span>';
-    return `<button class="card" data-act="cb-open" data-id="${esc(b.id)}"><div class="r"><span class="tag">${cbNo(b)}</span><span class="pill ${ok?'st-ready':'st-wait'}">${esc(b.status||'')}</span></div>
+    return `<div class="card" role="button" tabindex="0" data-act="cb-open" data-id="${esc(b.id)}"><div class="r"><span class="tag">${cbNo(b)}</span><span class="pill ${ok?'st-ready':'st-wait'}">${esc(b.status||'')}</span></div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:6px">${pic}<div style="min-width:0"><div class="cust" style="margin:0">${esc(b.name||'')}</div><div class="sub">${ph}${b.age?' · '+esc(b.age)+' سنة':''}</div></div></div>
-      <div class="meta"><span>مدفوع ${fmt(m.paid)} · متبقي ${fmt(m.left)}</span><span class="price">${money(m.due)}</span></div></button>`}).join('')}</div>`
+      <div class="meta"><span>مدفوع ${fmt(m.paid)} · متبقي ${fmt(m.left)}</span><span class="price">${money(m.due)}</span></div></div>`}).join('')}</div>`
     :`<div class="empty"><b>${all.length?'مفيش نتايج':'مفيش حجوزات لسه'}</b>${all.length?'جرب كلمة تانية.':'دوس "+ حجز" وسجّل أول حجز كورس.'}</div>`;
 }
 
 /* ---------- شاشة الحجز (إضافة / تعديل) ---------- */
 function cbPhoneRow(p){
   p=p||{};
-  return `<div class="phrow" style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input class="search ph-n" type="tel" inputmode="tel" dir="ltr" placeholder="رقم الموبايل" value="${esc(p.n||'')}" style="flex:1;min-width:0"><label class="chk" style="white-space:nowrap"><input type="checkbox" class="ph-w" ${p.wa?'checked':''}> 🟢 واتساب</label><button type="button" class="btn sm danger" data-act="cb-rmph" aria-label="شيل الرقم">×</button></div>`;
+  return `<div class="phrow" style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input class="search ph-n" type="tel" inputmode="tel" dir="ltr" placeholder="رقم الموبايل" value="${esc(p.n||'')}" style="flex:1;min-width:0"><label class="chk" style="white-space:nowrap"><input type="checkbox" class="ph-w" ${p.wa?'checked':''}> 🟢 واتساب</label><button type="button" class="cbwa" data-act="cb-wa-open" title="افتح واتساب بالرقم ده" aria-label="افتح واتساب">💬</button><button type="button" class="btn sm danger" data-act="cb-rmph" aria-label="شيل الرقم">×</button></div>`;
+}
+
+/* ---------- الاستعلامات: ناس سألت عن الكورس وأجّلت الاشتراك ---------- */
+function renderInquiries(sum,el){
+  const qi=$('#cb-q'), q=(qi&&qi.value||'').trim().toLowerCase(), qd=digits(q);
+  const all=cqList(), month=today().slice(0,7);
+  sum.innerHTML=`<div class="box"><div class="rows"><div class="row"><span>عدد المستفسرين</span><span class="num">${all.length}</span></div><div class="row"><span>استفسروا الشهر ده</span><span class="num">${all.filter(x=>String(x.date||'').startsWith(month)).length}</span></div></div></div>`;
+  const l=all.filter(b=>!q||String(b.name||'').toLowerCase().includes(q)||String(b.address||'').toLowerCase().includes(q)||String(b.notes||'').toLowerCase().includes(q)||(qd&&(b.phones||[]).some(p=>digits(p.n).includes(qd))));
+  el.innerHTML=l.length?`<div class="list">${l.map(b=>`<div class="card" role="button" tabindex="0" data-act="cq-open" data-id="${esc(b.id)}"><div class="r"><span class="tag">${dshow(b.date)}</span>${b.by?`<span class="sub">${esc(b.by)}</span>`:''}</div>
+      <div class="cust">${esc(b.name||'')}</div><div class="sub">${cbPhonesHtml(b.phones)}${b.age?' · '+esc(b.age)+' سنة':''}${b.address?' · '+esc(b.address):''}</div>
+      ${b.notes?`<div class="sub" style="margin-top:6px;white-space:pre-wrap">📝 ${esc(String(b.notes).slice(0,140))}${String(b.notes).length>140?'…':''}</div>`:''}</div>`).join('')}</div>`
+    :`<div class="empty"><b>${all.length?'مفيش نتايج':'مفيش استعلامات لسه'}</b>${all.length?'جرب كلمة تانية.':'دوس "+ استعلام" وسجّل أول واحد سأل عن الكورس.'}</div>`;
+}
+function openInquiry(id){
+  if(!cbCan())return;
+  const b=id?cqList().find(x=>x.id===id):null;
+  S.modal={type:'inquiry',id:id||null};
+  const v=b||{phones:[{n:'',wa:true}]};
+  showModal(sheetHtml(b?'استعلام':'استعلام جديد',`<form class="form" id="cqform" autocomplete="off">
+    ${field('الاسم',`<input id="cq-name" value="${esc(v.name)}" required>`)}
+    <div class="g2">${field('السن',`<input id="cq-age" type="number" inputmode="numeric" min="1" max="99" value="${esc(v.age)}">`)}${field('العنوان',`<input id="cq-addr" value="${esc(v.address)}">`)}</div>
+    <div><div class="hint" style="margin-bottom:4px">أرقام الموبايل (علّم على 🟢 واتساب للرقم اللي عليه واتس، وزرار 💬 يفتح المحادثة)</div><div id="cb-phs">${(v.phones&&v.phones.length?v.phones:[{n:'',wa:true}]).map(cbPhoneRow).join('')}</div><button type="button" class="btn soft sm" data-act="cb-addph">+ رقم تاني</button></div>
+    ${field('ملاحظات (سبب إنه ما حجزش، وإمتى يرجع نكلمه...)',`<textarea id="cq-notes" rows="4">${esc(v.notes)}</textarea>`)}
+    ${b?`<div class="hint">اتسجل ${dshow(b.date)}${b.by?' بواسطة '+esc(b.by):''}</div>`:''}
+    <button class="btn" type="submit">${b?'حفظ التعديلات':'حفظ الاستعلام'}</button>
+    ${b?`<button class="btn danger" type="button" data-act="cq-del" data-id="${esc(b.id)}">حذف الاستعلام</button>`:''}
+   </form>`));
+  $('#cqform').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=$('#cq-name').value.trim(); if(!name){toast('اكتب الاسم');return}
+    const phones=[...document.querySelectorAll('#cb-phs .phrow')].map(r=>({n:r.querySelector('.ph-n').value.trim(),wa:r.querySelector('.ph-w').checked})).filter(p=>p.n);
+    const rec={...(b||{}),id:b?b.id:'q'+uid(),kind:'inq',name,age:$('#cq-age').value.trim(),address:$('#cq-addr').value.trim(),phones,notes:$('#cq-notes').value.trim(),date:b?(b.date||today()):today(),ts:b?(b.ts||Date.now()):Date.now(),by:b?b.by:byWho()};
+    if(await cbSave(rec)){closeModal();toast(b?'اتحفظت التعديلات':'اتسجل الاستعلام')}
+  });
 }
 function openCourse(id){
   if(!cbCan())return;
@@ -4501,7 +4547,7 @@ renderTab=function(){
   if(S.tab==='courses'&&!cbCan())S.tab='devices';
   if(S.tab!=='courses')return _cbRenderTab();
   buildNav(); refreshLists();
-  $('#view').innerHTML=`<div class="tools"><input class="search" id="cb-q" type="search" placeholder="دور بالاسم أو الرقم أو العنوان"><button class="btn" data-act="cb-new">+ حجز</button></div><div id="cbSum"></div><div id="cbList"></div>`;
+  $('#view').innerHTML=`<div class="seg" style="margin-bottom:10px"><button type="button" class="chip ${cbView==='book'?'on':''}" data-act="cb-view" data-v="book">🎓 الحجوزات</button><button type="button" class="chip ${cbView==='inq'?'on':''}" data-act="cb-view" data-v="inq">❓ الاستعلامات</button></div><div class="tools"><input class="search" id="cb-q" type="search" placeholder="دور بالاسم أو الرقم أو العنوان"><button class="btn" data-act="${cbView==='inq'?'cq-new':'cb-new'}">${cbView==='inq'?'+ استعلام':'+ حجز'}</button></div><div id="cbSum"></div><div id="cbList"></div>`;
   renderCourses();
 };
 const _cbRenderData=renderData;
@@ -4512,9 +4558,21 @@ renderData=function(){
 };
 
 document.addEventListener('input',e=>{ if(e.target.id==='cb-q')renderCourses(); });
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter')return; const c=e.target.closest&&e.target.closest('.card[role=button]'); if(c&&e.target===c&&/^c[bq]-/.test(c.dataset.act||''))c.click(); });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
   const a=b.dataset.act, id=b.dataset.id;
+  if(a==='cb-wa')return; /* لينك واتساب: المتصفح هيفتحه */
+  if(a==='cb-wa-open'){const r=b.closest('.phrow'),n=r&&r.querySelector('.ph-n')?r.querySelector('.ph-n').value:'',u=waLink(n,''); if(!u){toast('اكتب رقم الموبايل الأول');return} window.open(u,'_blank','noopener'); return}
+  if(a==='cb-view'){cbView=b.dataset.v==='inq'?'inq':'book'; renderTab(); return}
+  if(a==='cq-new')return openInquiry(null);
+  if(a==='cq-open')return openInquiry(id);
+  if(a==='cq-del'){
+    armConfirm(b,async()=>{
+      const x=cqList().find(z=>z.id===id)||{};
+      if(await safe(()=>remove('courses',id))){audit('حذف استعلام كورس',x.name||''); closeModal(); toast('اتحذف الاستعلام')}
+    });return;
+  }
   if(a==='cb-new')return openCourse(null);
   if(a==='cb-open')return openCourse(id);
   if(a==='cb-back')return openCourse(id);
