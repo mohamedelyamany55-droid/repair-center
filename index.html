@@ -734,6 +734,22 @@ body {
 .cbbar{height:14px;border-radius:99px;background:#fca5a5;overflow:hidden;margin-top:10px}
 .cbbar i{display:block;height:100%;background:#16a34a;border-radius:99px}
 .cbpct{font-size:14px;font-weight:700;color:var(--muted);margin-top:4px;text-align:center}
+.dcard{border-inline-start:7px solid var(--tc,var(--line))}
+.dcard .cust.big{font-size:20px;font-weight:800;margin-top:6px}
+.dcard .sub.big{font-size:15px;margin:2px 0 8px}
+.mp3{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mp{padding:6px 12px;border-radius:10px;font-weight:800;font-size:16px}
+.mp.tot{background:rgba(100,116,139,.15)}
+.mp.paid{background:rgba(22,163,74,.16);color:#16a34a}
+.mp.left{background:rgba(220,38,38,.16);color:#dc2626}
+.mp.clear{background:rgba(22,163,74,.16);color:#16a34a}
+.who{display:inline-block;color:#fff;font-weight:700;padding:3px 10px;border-radius:999px;font-size:13px}
+.tlegend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}
+.dsrch{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}
+.dsrch label{flex:1;min-width:180px;font-size:13px}.dsrch input{width:100%}
+.qdays{display:flex;gap:8px;margin:8px 0}
+.qd{flex:1;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:800;font-size:16px;cursor:pointer;color:inherit}
+.qd.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 </style>
 
 <div id="app" dir="rtl">
@@ -3184,7 +3200,7 @@ const devNo=d=>'#'+String(d.no||0).padStart(4,'0');
 const MUTE_KEY='rc_mute_v1';
 const getMute=()=>{try{return JSON.parse(localStorage.getItem(MUTE_KEY)||'[]')}catch(e){return []}};
 const setMute=a=>{try{localStorage.setItem(MUTE_KEY,JSON.stringify(a))}catch(e){}};
-const ALERT_TYPES={overdue:'معاد التسليم عدّى',late:'أجهزة متأخرة من غير تحديث',ready:'جاهز ومحدش استلمه',repeat:'أعطال متكررة',cust:'رسائل العملاء',signup:'طلبات تسجيل (للأدمن)',nodrawer:'يوم من غير جرد درج (للأدمن)',backup:'النسخة الشهرية (للأدمن)',lowstock:'مخزون قليل',swarr:'ضمان تاجر قرب ينتهي'};
+const ALERT_TYPES={overdue:'معاد التسليم عدّى',late:'أجهزة متأخرة من غير تحديث',ready:'جاهز ومحدش استلمه',repeat:'أعطال متكررة',cust:'رسائل العملاء',signup:'طلبات تسجيل (للأدمن)',nodrawer:'يوم من غير جرد درج (للأدمن)',backup:'النسخة الشهرية (للأدمن)',lowstock:'مخزون قليل',swarr:'ضمان تاجر قرب ينتهي',absent:'حضور/انصراف ناقص آخر اليوم (للأدمن)'};
 const dueOver=d=>d.status!=='done'&&d.dueAt&&d.dueAt<today();
 const lateDevs=()=>devs().filter(d=>d.status!=='done'&&(isStale(d)||dueOver(d)));
 const statusDays=d=>Math.floor((Date.now()-(d.statusAt||d.createdAt||Date.now()))/864e5);
@@ -3233,6 +3249,7 @@ function computeAlerts(){
     const pend=cache.members.filter(m=>!m.approved&&!m.disabled).length;
     if(pend)add(hi,'signup',{ic:'🙋',t:pend===1?'طلب تسجيل جديد':pend+' طلبات تسجيل جديدة',s:'مستنية موافقتك في الإعدادات',act:'tab',tab:'set'});
     drawerGaps().forEach(day=>add(hi,'nodrawer',{ic:'🧮',t:'يوم '+dshow(day)+' عدّى من غير جرد درج',s:'فيه حركة فلوس في اليوم ده',act:'tab',tab:'money'}));
+    if(new Date().getHours()>=20){const am=attMissing(); if(am&&(am.noIn.length||am.noOut.length))add(hi,'absent',{ic:'🕗',t:'حضور/انصراف ناقص النهاردة',s:[am.noIn.length?'ما سجّلوش حضور: '+am.noIn.join('، '):'',am.noOut.length?'ما سجّلوش انصراف: '+am.noOut.join('، '):''].filter(Boolean).join(' · '),act:'tab',tab:'att'})}
     if(backupDue())add(hi,'backup',{ic:'💾',t:'نسخة الشهر لسه ما اتنزلتش',s:'دوس ونزّلها على جهازك',act:'backup-json'});
   }
   cache.inventory.filter(i=>num(i.min)>0&&num(i.qty)<=num(i.min)).sort((a,b)=>num(a.qty)-num(b.qty)).forEach(i=>add(lo,'lowstock',{ic:'📦',t:`${i.name||''}${i.model?' · '+i.model:''}`,s:`باقي ${num(i.qty)} (التنبيه عند ${num(i.min)})`,act:'open-item',id:i.id}));
@@ -3247,7 +3264,8 @@ function alertRow(a,cls){
 function renderAlertsTab(){
   const box=$('#alertsBox'); if(!box)return;
   const {hi,lo}=computeAlerts(); const mute=new Set(getMute());
-  box.innerHTML=`<h2 style="margin:0 2px 10px">⚠️ الأهم</h2>${hi.length?hi.map(a=>alertRow(a,'hi')).join(''):'<div class="okbox">✅ مفيش حاجة عاجلة دلوقتي</div>'}
+  const sk=S.alSort||'prio', sorts=[['prio','⭐ الأهم'],...(isAdmin?[['profit','💰 الأكثر ربحية']]:[]),['new','🆕 الأحدث'],['old','⏳ الأقدم']];
+  box.innerHTML=`<h2 style="margin:0 2px 10px">⚠️ التنبيهات</h2><div class="chips" style="margin-bottom:10px">${sorts.map(([k,l])=>`<button type="button" class="chip ${sk===k?'on':''}" data-act="al-sort" data-v="${k}">${l}</button>`).join('')}</div>${hi.length?sortAlertsHi(hi).map(a=>alertRow(a,'hi')).join(''):'<div class="okbox">✅ مفيش حاجة عاجلة دلوقتي</div>'}
    <h3 style="margin:16px 2px 8px;color:var(--muted)">📦 المخزون <span class="hint">(تنبيهات هادية)</span></h3>${lo.length?lo.slice(0,40).map(a=>alertRow(a,'lo')).join(''):'<div class="hint" style="padding:0 4px">مفيش نواقص.</div>'}
    <details class="box sec" style="margin-top:14px"><summary>إيه التنبيهات اللي تظهر لي؟</summary><div class="hint" style="margin-bottom:6px">علّم على اللي عايز تشوفه (على الجهاز ده بس).</div>${Object.entries(ALERT_TYPES).filter(([k])=>isAdmin||!['signup','nodrawer','backup','cust'].includes(k)).map(([k,l])=>`<label class="chk" style="padding:4px 0"><input type="checkbox" data-mute="${k}" ${mute.has(k)?'':'checked'}> ${l}</label>`).join('')}</details>`;
 }
@@ -3271,7 +3289,7 @@ function renderTab(){
   if(S.tab==='devices'){
     v.innerHTML=`<div id="dash"></div>
       <div class="tools"><input class="search" id="q" type="search" placeholder="دور بالاسم أو الموديل أو الرقم" value="${esc(S.q)}"><button class="btn" data-act="new-dev">+ جهاز</button></div>
-      <div class="acts"><button class="btn soft sm" data-act="cust-all">👥 العملاء</button></div>
+      <div class="acts"><button class="btn soft sm" data-act="cust-all">👥 العملاء</button><button class="btn soft sm" data-act="dev-hist">📋 سجل الأجهزة</button></div>
       <div class="chips" id="chips"></div><div class="fbar" id="fbar"></div><div class="list" id="devlist"></div>`;
   } else if(S.tab==='alerts'){
     v.innerHTML='<div id="alertsBox"></div>';
@@ -3283,6 +3301,7 @@ function renderTab(){
     if(!(isAdmin||canFin)){v.innerHTML=`<div id="flow"></div><div id="drawer"></div><div id="transfers"></div><div id="balance"></div><div id="incomes"></div><div id="exps"></div><div id="losses"></div><div id="debts"></div><div id="tools"></div>`;}
     else v.innerHTML=`<div class="perrow" id="seg"></div>
       <div class="datebar big"><span>📅 التاريخ المرجعي</span><input class="search" id="ref" type="date" style="flex:none" value="${S.ref}"></div>
+      <div class="qdays" id="qdays"><button type="button" class="qd" data-act="m-day" data-off="0">اليوم</button><button type="button" class="qd" data-act="m-day" data-off="1">إمبارح</button><button type="button" class="qd" data-act="m-day" data-off="2">أول إمبارح</button></div>
       <div class="acts"><button class="btn soft" data-act="voice-report">🔊 تقرير صوتي</button><button class="btn soft" data-act="monthly-report">🖨️ تقرير الشهر للطباعة</button></div><div id="report"></div><div id="drawer"></div><div id="transfers"></div><div id="balance"></div><div id="incomes"></div><div id="payroll"></div><div id="debts"></div><div id="tools"></div><div id="exps"></div><div id="losses"></div>`;
   } else if(S.tab==='kb'){
     v.innerHTML=`<div id="kbTop"></div><div class="tools"><input class="search" id="kq" type="search" placeholder="دور بالموديل أو العطل (مثال: A52 شحن)" value="${esc(S.kbq)}"><button class="btn" data-act="kb-new">+ حالة</button></div><div id="kblist"></div>`;
@@ -3344,12 +3363,16 @@ function devCard(d){
   const st=STM[d.status]||STM.wait;
   const open=d.status!=='done';
   const lv=priLevel(d);
-  const badges=open?`<div class="bdg">${d.urgent?'<span class="pill urgent">عاجل جدًا</span>':''}<span class="pri pri-${lv}">${PRI_LABEL[lv]}${isAdmin&&num(d.price)>0?' · ربح متوقع '+fmt(expProfit(d))+' ج':''}</span>${d.diff?`<span class="pri">${esc(d.diff)}</span>`:''}</div>`:'';
-  return `<button class="card ${open?'p-'+lv:''}" data-act="open-dev" data-id="${esc(d.id)}">
+  const who=d.addedBy||d.receiver||'', col=techColor(who);
+  const price=num(d.price), paid=paidOf(d), left=Math.max(0,price-paid);
+  const badges=open?`<div class="bdg">${d.urgent?'<span class="pill urgent">عاجل جدًا</span>':''}<span class="pri pri-${lv}">${PRI_LABEL[lv]}${isAdmin&&price>0?' · ربح متوقع '+fmt(expProfit(d))+' ج':''}</span>${d.diff?`<span class="pri">${esc(d.diff)}</span>`:''}</div>`:'';
+  const pay=price>0?`<div class="mp3"><span class="mp tot">الإجمالي ${fmt(price)}</span><span class="mp paid">مدفوع ${fmt(paid)}</span><span class="mp ${left>0?'left':'clear'}">${left>0?'متبقي '+fmt(left):'خالص ✓'}</span></div>`:'';
+  return `<button class="card dcard ${open?'p-'+lv:''}" style="--tc:${col}" data-act="open-dev" data-id="${esc(d.id)}">
     <div class="r"><span class="tag">#${String(d.no||0).padStart(4,'0')}</span><span class="pill ${st.c}">${st.l}</span></div>
-    ${badges}<div class="cust">${starHtml(d)}${esc(d.customer||'بدون اسم')}</div>
-    <div class="sub">${esc(d.model||'')}${d.issue?' · '+esc(d.issue):''}</div>
-    <div class="meta"><span>التسليم: ${esc(d.due||'—')}</span><span>الفني: ${esc(d.tech||'—')}</span>${num(d.price)>0?`<span>مدفوع ${fmt(paidOf(d))} · متبقي ${fmt(Math.max(0,num(d.price)-paidOf(d)))}</span>`:''}${warrantyEnd(d)&&warrantyEnd(d)>=today()?`<span>ضمان لحد ${dshow(warrantyEnd(d))}</span>`:''}${d.addedBy?`<span>سجّله ${esc(d.addedBy)}</span>`:''}<span class="price">${money(d.price)}</span></div>
+    ${badges}<div class="cust big">${starHtml(d)}${esc(d.customer||'بدون اسم')}</div>
+    <div class="sub big">${esc(d.model||'')}${d.issue?' · '+esc(d.issue):''}</div>
+    ${pay}
+    <div class="meta">${who?`<span class="who" style="background:${col}">سجّله: ${esc(who)}</span>`:''}<span>الفني: ${esc(d.tech||'—')}</span><span>التسليم: ${esc(d.due||'—')}</span>${warrantyEnd(d)&&warrantyEnd(d)>=today()?`<span>ضمان لحد ${dshow(warrantyEnd(d))}</span>`:''}</div>
     ${dueOver(d)?`<div class="stale">معاد التسليم عدّى من ${daysAgo(d.dueAt)} يوم</div>`:isStale(d)?`<div class="stale">من ${staleDays(d)} يوم من غير تحديث</div>`:''}
   </button>`;
 }
@@ -3867,6 +3890,46 @@ function waBlock(d){
   return h;
 }
 
+/* ---------- سجل الأجهزة بالتاريخ ---------- */
+const dhDate=d=>d.entryDate||(d.createdAt?iso(new Date(d.createdAt)):'');
+const DH_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function renderDevHist(){
+  const el=$('#dhList'); if(!el)return;
+  const q=($('#dh-q').value||'').trim().toLowerCase(), qd=digits(q);
+  const from=$('#dh-from').value, to=$('#dh-to').value;
+  const l=devs().filter(d=>{
+    const dt=dhDate(d);
+    if(from&&(!dt||dt<from))return false;
+    if(to&&(!dt||dt>to))return false;
+    if(!q)return true;
+    if([d.customer,d.model,d.imei,d.issue,d.phone,d.tech,String(d.no||'')].some(x=>String(x||'').toLowerCase().includes(q)))return true;
+    if(qd&&(digits(d.phone).includes(qd)&&qd.length>=3))return true;
+    return !!qd&&(String(num(d.price))===qd||String(paidOf(d))===qd);
+  }).sort((a,b)=>String(dhDate(b)).localeCompare(String(dhDate(a)))||(b.createdAt||0)-(a.createdAt||0));
+  const per={}; l.forEach(d=>{const k=dhDate(d)||'—'; per[k]=(per[k]||0)+1});
+  const done=l.filter(d=>d.status==='done').length;
+  const days=Object.keys(per).length;
+  $('#dhSum').innerHTML=`<b class="num">${l.length}</b> جهاز دخل${days>1?` في <b class="num">${days}</b> يوم`:''} · اتسلّم منهم <b class="num">${done}</b> · لسه شغّالين <b class="num">${l.length-done}</b>`;
+  if(!l.length){el.innerHTML='<div class="empty"><b>مفيش أجهزة</b>غيّر التاريخ أو كلمة البحث.</div>';return}
+  let last=null,out='';
+  l.slice(0,150).forEach(d=>{
+    const k=dhDate(d)||'—';
+    if(k!==last){last=k; const nm=k==='—'?'':DH_DAYS[parse(k).getDay()]+' ';
+      out+=`<div class="sub" style="margin:12px 2px 6px;font-weight:700">${nm}${k==='—'?'بدون تاريخ':dshow(k)} — <span class="num">${per[k]}</span> جهاز</div>`}
+    out+=devCard(d);
+  });
+  if(l.length>150)out+=`<div class="hint">عرضت أحدث 150 جهاز. ضيّق التاريخ أو البحث عشان تشوف الباقي.</div>`;
+  el.innerHTML=out;
+}
+function openDevHistory(){
+  S.modal={type:'devhist'};
+  showModal(sheetHtml('📋 سجل الأجهزة',`<input class="search" id="dh-q" type="search" placeholder="دور بالاسم أو الموديل أو الرقم أو المبلغ" style="width:100%;margin-bottom:8px">
+   <div class="g2"><label class="f">من تاريخ<input id="dh-from" type="date"></label><label class="f">لحد تاريخ<input id="dh-to" type="date"></label></div>
+   <div class="acts"><button class="btn soft sm" type="button" data-act="dh-today">النهاردة</button><button class="btn soft sm" type="button" data-act="dh-yest">إمبارح</button><button class="btn soft sm" type="button" data-act="dh-clear">كل التواريخ</button></div>
+   <div class="box" id="dhSum" style="margin:8px 0"></div><div class="list" id="dhList"></div>`));
+  renderDevHist();
+}
+
 /* ---------- customers database ---------- */
 function renderCustList(){
   const el=$('#cuList'); if(!el)return; const inp=$('#cu-q'); const q=(inp&&inp.value||'').trim().toLowerCase(), qd=digits(q);
@@ -4046,6 +4109,8 @@ function appearanceHtml(){
 document.addEventListener('input',e=>{
   if(e.target.id==='us-q')renderUS();
   if(e.target.id==='cu-q')renderCustList();
+  if(e.target.id==='dh-q'||e.target.id==='dh-from'||e.target.id==='dh-to')renderDevHist();
+  if(e.target.id==='dv-date'&&e.target.value){const v=e.target.value; openDevHistory(); $('#dh-from').value=v; $('#dh-to').value=v; renderDevHist();}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
@@ -4054,6 +4119,10 @@ document.addEventListener('click',async e=>{
   if(a==='al-tab'){S.tab=b.dataset.tab2;renderTab();return}
   if(a==='al-kb'){S.kbq=b.dataset.q||'';S.tab='kb';renderTab();return}
   if(a==='cust-all')return openCustomers();
+  if(a==='dev-hist')return openDevHistory();
+  if(a==='al-sort'){S.alSort=b.dataset.v;renderAlertsTab();return}
+  if(a==='m-day'){S.period='day'; S.ref=addDays(today(),-(+b.dataset.off||0)); const r=$('#ref'); if(r)r.value=S.ref; renderMoney(); return}
+  if(a==='dh-today'||a==='dh-yest'||a==='dh-clear'){const f=$('#dh-from'),t=$('#dh-to'); const d=a==='dh-today'?today():a==='dh-yest'?addDays(today(),-1):''; f.value=d; t.value=d; return renderDevHist();}
   if(a==='cust-open')return openCust(b.dataset.key);
   if(a==='cust-days')return openCust(b.dataset.key,Number(b.dataset.days));
   if(a==='msgs-open')return openMsgs();
@@ -4180,7 +4249,8 @@ renderDash = function(){
     <div class="greet" style="margin:0">${greet} 👋</div>
     <span class="pill st-check" style="cursor:pointer" data-act="open-appearance">🎨 ${esc(shapeInfo.n)} • اضغط للتغيير</span>
   </div>
-  <div class="k5">${card('in','in','📥 دخلت النهارده',n('in'))}${card('open','work','🔧 لسه شغالين',n('open'))}${card('ready','ready','📦 جاهز للتسليم',n('ready'),'ready')}${card('out','out','✅ اتسلم النهارده',n('out'),'ok')}${card('stale','late','⏰ المتأخر',late,'late'+(late?' hot':''))}</div>${adm}`;
+  <div class="k5">${card('in','in','📥 دخلت النهارده',n('in'))}${card('open','work','🔧 لسه شغالين',n('open'))}${card('ready','ready','📦 جاهز للتسليم',n('ready'),'ready')}${card('out','out','✅ اتسلم النهارده',n('out'),'ok')}${card('stale','late','⏰ المتأخر',late,'late'+(late?' hot':''))}</div>
+  <div class="dsrch"><label>📅 دوّر بتاريخ (يطلعلك أجهزة اليوم ده)<input type="date" id="dv-date"></label></div>${techLegend()}`;
 };
 
 appearanceHtml = function(){
@@ -4616,6 +4686,62 @@ document.addEventListener('click',async e=>{
   }
 });
 
+
+/* ---------- ألوان الفنيين / ملخص النهاردة / حضور ناقص / ترتيب التنبيهات ---------- */
+const TECH_PAL=['#2563eb','#16a34a','#d97706','#9333ea','#dc2626','#0891b2','#db2777','#65a30d','#ea580c','#4f46e5'];
+let _tcKey='',_tcMap={};
+function techColorMap(){
+  const ds=devs(), key=ds.length+'|'+teamNames().join(',');
+  if(key===_tcKey)return _tcMap;
+  const seen=new Set(), seq=[]; const add=n=>{n=String(n||'').trim(); if(n&&!seen.has(n)){seen.add(n);seq.push(n)}};
+  ds.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(d=>add(d.addedBy));
+  teamNames().forEach(add); ds.forEach(d=>{add(d.tech);add(d.receiver)});
+  const m={}; seq.forEach((n,i)=>m[n]=TECH_PAL[i%TECH_PAL.length]);
+  _tcKey=key; _tcMap=m; return m;
+}
+const techColor=n=>techColorMap()[String(n||'').trim()]||'#64748b';
+function techLegend(){
+  const m=techColorMap(), names=Object.keys(m); if(!names.length)return '';
+  return `<div class="tlegend"><span>ألوان الفنيين:</span>${names.map(n=>`<span class="who" style="background:${m[n]}">${esc(n)}</span>`).join('')}</div>`;
+}
+function todaySumHtml(){
+  const ds=devs(), t=today();
+  const profit=groupDevs('out').reduce((s,d)=>s+num(d.price),0)-deliveredPartsCost({from:t,to:t});
+  const collectedT=ds.reduce((s,d)=>s+(d.payments||[]).filter(p=>p.date===t).reduce((a,p)=>a+num(p.amount),0),0);
+  const expT=cache.expenses.filter(e=>e.date===t).reduce((s,e)=>s+num(e.amount),0);
+  const row=(l,v,c)=>`<div class="row"><span>${l}</span><span class="${c||''}">${v}</span></div>`;
+  return `<details class="box sec" data-k="dashadm" ${S.open.dashadm?'open':''}><summary>💰 ملخص حسابات النهاردة السريع</summary><div class="rows">${row('💵 اتقبض النهاردة',money(collectedT))}${row('🧾 مصروفات النهاردة',expT?'− '+money(expT):money(0),expT?'crit':'')}${row('📈 ربح النهاردة (بعد القطع)',money(profit),profit>=0?'good':'crit')}</div></details>`;
+}
+function paintTodaySum(){
+  if(S.tab!=='money')return; const v=$('#view'); if(!v)return;
+  document.querySelectorAll('#qdays .qd').forEach(b=>{const on=S.period==='day'&&S.ref===addDays(today(),-(+b.dataset.off||0)); b.classList.toggle('on',on)});
+  if(!isAdmin)return;
+  let el=$('#todaySum'); if(!el){el=document.createElement('div'); el.id='todaySum'; v.insertBefore(el,v.firstChild)}
+  el.innerHTML=todaySumHtml();
+}
+const _rmPrev=renderMoney; renderMoney=function(){ _rmPrev.apply(this,arguments); paintTodaySum(); };
+function attMissing(){
+  const t=today(), recs=cache.attendance||[], tr=recs.filter(r=>r.date===t);
+  if(!tr.length)return null;
+  const ins=new Set(tr.filter(r=>r.kind==='in'||r.kind==='perm_in').map(r=>r.uid));
+  const outs=new Set(tr.filter(r=>r.kind==='out'||r.kind==='perm_out').map(r=>r.uid));
+  const known={}; recs.forEach(r=>{if(r.uid&&r.name&&r.name!=='—')known[r.uid]=r.name});
+  const noIn=[],noOut=[];
+  Object.keys(known).forEach(u=>{
+    const m=cache.members.find(x=>x.id===u); if(m&&m.disabled)return;
+    const nm=(m&&m.name)||known[u];
+    if(!ins.has(u))noIn.push(nm); else if(!outs.has(u))noOut.push(nm);
+  });
+  return {noIn,noOut};
+}
+function sortAlertsHi(hi){
+  const k=S.alSort||'prio', dv=a=>a.act==='open-dev'&&a.id?devs().find(d=>d.id===a.id):null;
+  const lvl={high:3,mid:2,low:1};
+  const key={prio:d=>(d.urgent?10:0)+lvl[priLevel(d)],profit:d=>expProfit(d),new:d=>d.createdAt||0,old:d=>-(d.createdAt||0)}[k]||(d=>0);
+  const other=hi.filter(a=>!dv(a));
+  const sorted=hi.filter(a=>dv(a)).map((a,i)=>({a,i,v:key(dv(a))})).sort((x,y)=>y.v-x.v||x.i-y.i).map(x=>x.a);
+  return [...other,...(k==='profit'?sorted.map(a=>({...a,s:a.s+' · ربح متوقع '+fmt(expProfit(dv(a)))+' ج'})):sorted)];
+}
 
 boot();
 })();
