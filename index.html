@@ -750,6 +750,10 @@ body {
 .qdays{display:flex;gap:8px;margin:8px 0}
 .qd{flex:1;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:800;font-size:16px;cursor:pointer;color:inherit}
 .qd.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.bigacts{display:flex;gap:10px;margin:8px 0}.bigacts .btn{flex:1;font-size:18px;font-weight:800;padding:16px 8px;border-radius:14px}
+.dhq{display:flex;gap:8px;margin:10px 0}.dhq .btn{flex:1;font-size:17px;font-weight:800;padding:14px 6px;border-radius:12px}
+#dh-day,#dh-from,#dh-to{font-size:18px;padding:14px}
+.algrp{margin:10px 0}.algrp>summary{font-size:18px;font-weight:800;padding:14px 10px;cursor:pointer}.algrp .al{margin-top:8px}
 </style>
 
 <div id="app" dir="rtl">
@@ -3261,12 +3265,23 @@ function alertRow(a,cls){
   const body=`<button type="button" class="al ${cls}" data-act="${a.act==='tab'?'al-tab':a.act}" ${a.id?`data-id="${esc(a.id)}"`:''} ${a.tab?`data-tab2="${a.tab}"`:''} ${a.q?`data-q="${esc(a.q)}"`:''}><span class="ai">${a.ic}</span><span class="at"><b>${esc(a.t)}</b><i>${esc(a.s)}</i></span><span class="ac">›</span></button>`;
   return a.wa?`<div class="alrow">${body}<a class="btn soft" href="${esc(a.wa)}" target="_blank" rel="noopener" aria-label="واتساب">📲</a></div>`:body;
 }
+const AL_DEV=['overdue','late','ready','repeat'];
+function alGroup(k,title,rows,defOpen,emptyHtml){
+  const open=S.open[k]===undefined?defOpen:S.open[k];
+  return `<details class="box sec algrp" data-k="${k}" ${open?'open':''}><summary>${title} <span class="pill ${rows.length?'urgent':'st-check'} nb" style="position:static">${rows.length}</span></summary>${rows.length?rows.join(''):emptyHtml}</details>`;
+}
+function alGroups(hi,lo){
+  const dev=sortAlertsHi(hi.filter(a=>AL_DEV.includes(a.type))), adm=hi.filter(a=>!AL_DEV.includes(a.type));
+  let out=alGroup('alDev','🔧 الأجهزة',dev.map(a=>alertRow(a,'hi')),true,'<div class="okbox">✅ مفيش تنبيهات على الأجهزة</div>');
+  out+=alGroup('alStock','📦 المخزون وقطع الغيار',lo.slice(0,40).map(a=>alertRow(a,'lo')),false,'<div class="hint" style="padding:6px 4px">مفيش نواقص.</div>');
+  if(adm.length)out+=alGroup('alAdm','🔔 الإدارة والحضور والحسابات',adm.map(a=>alertRow(a,'hi')),true,'');
+  return out;
+}
 function renderAlertsTab(){
   const box=$('#alertsBox'); if(!box)return;
   const {hi,lo}=computeAlerts(); const mute=new Set(getMute());
   const sk=S.alSort||'prio', sorts=[['prio','⭐ الأهم'],...(isAdmin?[['profit','💰 الأكثر ربحية']]:[]),['new','🆕 الأحدث'],['old','⏳ الأقدم']];
-  box.innerHTML=`<h2 style="margin:0 2px 10px">⚠️ التنبيهات</h2><div class="chips" style="margin-bottom:10px">${sorts.map(([k,l])=>`<button type="button" class="chip ${sk===k?'on':''}" data-act="al-sort" data-v="${k}">${l}</button>`).join('')}</div>${hi.length?sortAlertsHi(hi).map(a=>alertRow(a,'hi')).join(''):'<div class="okbox">✅ مفيش حاجة عاجلة دلوقتي</div>'}
-   <h3 style="margin:16px 2px 8px;color:var(--muted)">📦 المخزون <span class="hint">(تنبيهات هادية)</span></h3>${lo.length?lo.slice(0,40).map(a=>alertRow(a,'lo')).join(''):'<div class="hint" style="padding:0 4px">مفيش نواقص.</div>'}
+  box.innerHTML=`<h2 style="margin:0 2px 10px">⚠️ التنبيهات</h2><div class="chips" style="margin-bottom:10px">${sorts.map(([k,l])=>`<button type="button" class="chip ${sk===k?'on':''}" data-act="al-sort" data-v="${k}">${l}</button>`).join('')}</div>${alGroups(hi,lo)}
    <details class="box sec" style="margin-top:14px"><summary>إيه التنبيهات اللي تظهر لي؟</summary><div class="hint" style="margin-bottom:6px">علّم على اللي عايز تشوفه (على الجهاز ده بس).</div>${Object.entries(ALERT_TYPES).filter(([k])=>isAdmin||!['signup','nodrawer','backup','cust'].includes(k)).map(([k,l])=>`<label class="chk" style="padding:4px 0"><input type="checkbox" data-mute="${k}" ${mute.has(k)?'':'checked'}> ${l}</label>`).join('')}</details>`;
 }
 document.addEventListener('change',e=>{
@@ -3289,7 +3304,7 @@ function renderTab(){
   if(S.tab==='devices'){
     v.innerHTML=`<div id="dash"></div>
       <div class="tools"><input class="search" id="q" type="search" placeholder="دور بالاسم أو الموديل أو الرقم" value="${esc(S.q)}"><button class="btn" data-act="new-dev">+ جهاز</button></div>
-      <div class="acts"><button class="btn soft sm" data-act="cust-all">👥 العملاء</button><button class="btn soft sm" data-act="dev-hist">📋 سجل الأجهزة</button></div>
+      <div class="acts bigacts"><button class="btn soft" data-act="dev-hist">📋 سجل الأجهزة</button><button class="btn soft" data-act="cust-all">👥 العملاء</button></div>
       <div class="chips" id="chips"></div><div class="fbar" id="fbar"></div><div class="list" id="devlist"></div>`;
   } else if(S.tab==='alerts'){
     v.innerHTML='<div id="alertsBox"></div>';
@@ -3924,8 +3939,9 @@ function renderDevHist(){
 function openDevHistory(){
   S.modal={type:'devhist'};
   showModal(sheetHtml('📋 سجل الأجهزة',`<input class="search" id="dh-q" type="search" placeholder="دور بالاسم أو الموديل أو الرقم أو المبلغ" style="width:100%;margin-bottom:8px">
-   <div class="g2"><label class="f">من تاريخ<input id="dh-from" type="date"></label><label class="f">لحد تاريخ<input id="dh-to" type="date"></label></div>
-   <div class="acts"><button class="btn soft sm" type="button" data-act="dh-today">النهاردة</button><button class="btn soft sm" type="button" data-act="dh-yest">إمبارح</button><button class="btn soft sm" type="button" data-act="dh-clear">كل التواريخ</button></div>
+   <label class="f">📅 اختار يوم محدد<input id="dh-day" type="date"></label>
+   <div class="dhq"><button class="btn soft" type="button" data-act="dh-today">النهاردة</button><button class="btn soft" type="button" data-act="dh-yest">إمبارح</button><button class="btn soft" type="button" data-act="dh-clear">كل التواريخ</button></div>
+   <details class="box sec" id="dhRange" style="margin:8px 0"><summary>📆 أو اختار فترة (من تاريخ لتاريخ)</summary><div class="g2" style="margin-top:8px"><label class="f">من تاريخ<input id="dh-from" type="date"></label><label class="f">لحد تاريخ<input id="dh-to" type="date"></label></div></details>
    <div class="box" id="dhSum" style="margin:8px 0"></div><div class="list" id="dhList"></div>`));
   renderDevHist();
 }
@@ -4109,8 +4125,10 @@ function appearanceHtml(){
 document.addEventListener('input',e=>{
   if(e.target.id==='us-q')renderUS();
   if(e.target.id==='cu-q')renderCustList();
-  if(e.target.id==='dh-q'||e.target.id==='dh-from'||e.target.id==='dh-to')renderDevHist();
-  if(e.target.id==='dv-date'&&e.target.value){const v=e.target.value; openDevHistory(); $('#dh-from').value=v; $('#dh-to').value=v; renderDevHist();}
+  if(e.target.id==='dh-day'){const v=e.target.value; $('#dh-from').value=v; $('#dh-to').value=v; renderDevHist();}
+  if(e.target.id==='dh-from'||e.target.id==='dh-to'){const d=$('#dh-day'); if(d)d.value=''; renderDevHist();}
+  if(e.target.id==='dh-q')renderDevHist();
+  if(e.target.id==='dv-date'&&e.target.value){const v=e.target.value; openDevHistory(); $('#dh-day').value=v; $('#dh-from').value=v; $('#dh-to').value=v; renderDevHist();}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
@@ -4122,7 +4140,7 @@ document.addEventListener('click',async e=>{
   if(a==='dev-hist')return openDevHistory();
   if(a==='al-sort'){S.alSort=b.dataset.v;renderAlertsTab();return}
   if(a==='m-day'){S.period='day'; S.ref=addDays(today(),-(+b.dataset.off||0)); const r=$('#ref'); if(r)r.value=S.ref; renderMoney(); return}
-  if(a==='dh-today'||a==='dh-yest'||a==='dh-clear'){const f=$('#dh-from'),t=$('#dh-to'); const d=a==='dh-today'?today():a==='dh-yest'?addDays(today(),-1):''; f.value=d; t.value=d; return renderDevHist();}
+  if(a==='dh-today'||a==='dh-yest'||a==='dh-clear'){const f=$('#dh-from'),t=$('#dh-to'); const d=a==='dh-today'?today():a==='dh-yest'?addDays(today(),-1):''; f.value=d; t.value=d; const dd=$('#dh-day'); if(dd)dd.value=d; return renderDevHist();}
   if(a==='cust-open')return openCust(b.dataset.key);
   if(a==='cust-days')return openCust(b.dataset.key,Number(b.dataset.days));
   if(a==='msgs-open')return openMsgs();
