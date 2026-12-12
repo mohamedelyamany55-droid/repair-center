@@ -4821,6 +4821,13 @@ function sortAlertsHi(hi){
 /* ---------- 1) الفنيين: الهوية بالإيميل، والأدمن بس اللي يحدد الاسم واللون ---------- */
 var ROSTER_PAL=['#16a34a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#db2777','#65a30d'];
 function normN(n){return String(n||'').trim()}
+function distinctColors(list){
+  const PAL=['#16a34a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#db2777','#65a30d','#ea580c','#4f46e5'];
+  const used=new Set(); const res=list.map(r=>({...r}));
+  res.forEach(r=>{ if(r.color){const c=r.color.toLowerCase(); if(used.has(c))r.color=''; else used.add(c)} });
+  res.forEach(r=>{ if(!r.color){const c=PAL.find(x=>!used.has(x))||PAL[used.size%PAL.length]; r.color=c; used.add(c)} });
+  return res;
+}
 function rosterList(){
   const PAL5=['#16a34a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#db2777','#65a30d'];
   const saved=Array.isArray(settings().roster)?settings().roster:[];
@@ -4830,7 +4837,7 @@ function rosterList(){
     out.push({uid:m.id,email:m.email||'',name:normN(m.name)||String(m.email||'').split('@')[0],aliases:[],auto:true});
   });
   const dis=new Set(cache.members.filter(m=>m.disabled).map(m=>m.id));
-  return out.filter(r=>!dis.has(r.uid)).map((r,i)=>({...r,color:r.color||PAL5[i%PAL5.length]}));
+  return distinctColors(out.filter(r=>!dis.has(r.uid)));
 }
 function canon(n){
   n=normN(n); if(!n)return null;
@@ -4847,7 +4854,8 @@ function techSelect(id,val){
 /* الأسامي اللي اتكتبت في البيانات ومش مربوطة بحد من الفنيين */
 function strayNames(){
   const s=new Set();
-  const add=n=>{n=normN(n); if(n&&n!=='—'&&!canon(n))s.add(n)};
+  const ign=new Set(settings().ignoredNames||[]);
+  const add=n=>{n=normN(n); if(n&&n!=='—'&&!ign.has(n)&&!canon(n))s.add(n)};
   devs().forEach(d=>{add(d.addedBy);add(d.receiver);add(d.tech);add(d.statusBy);(d.payments||[]).forEach(p=>{add(p.receivedBy);add(p.by)});(d.insp||[]).forEach(x=>add(x.by))});
   (settings().team||[]).forEach(add);
   return [...s];
@@ -4858,7 +4866,7 @@ function rosterBoxHtml(){
   let r=rosterList();
   const me=session&&session.user;
   if(me&&!r.some(x=>x.uid===me.id)&&!saved.some(x=>x.uid===me.id&&x.hidden))
-    r=[{uid:me.id,email:me.email||'',name:normN(settings().adminName)||'محمد',aliases:[],color:ROSTER_PAL[0],auto:true},...r].map((x,i)=>({...x,color:x.color||ROSTER_PAL[i%ROSTER_PAL.length]}));
+    r=distinctColors([{uid:me.id,email:me.email||'',name:normN(settings().adminName)||'محمد',aliases:[],auto:true},...rosterList().map(x=>({...x,color:(saved.find(y=>y.uid===x.uid)||{}).color||''}))]);
   const stray=strayNames();
   return `<div class="box" id="rosterBox"><h2>👥 الفنيين وألوانهم</h2>
    <div class="hint" style="margin-bottom:10px">كل إيميل = شخص واحد بلون واحد. الاسم واللون بيتعدلوا من هنا بس، والفني ميقدرش يغيرهم. الفني الجديد بيظهر هنا لما توافق على تسجيله.</div>
@@ -4866,8 +4874,8 @@ function rosterBoxHtml(){
      <input type="color" class="rcol" value="${esc(x.color)}" aria-label="لون ${esc(x.name)}">
      <div class="rmid"><input class="rname" value="${esc(x.name)}" aria-label="الاسم"><small class="mono">${esc(x.email||'')}</small>${(x.aliases||[]).length?`<small>أسماء قديمة: ${x.aliases.map(esc).join('، ')}</small>`:''}</div>
      <button type="button" class="btn sm danger" data-act="roster-hide" data-ruid="${esc(x.uid)}" title="شيله من الفنيين">🗑</button></div>`).join('')||'<div class="hint">مفيش فنيين لسه.</div>'}
-   ${stray.length?`<h3 style="margin-top:14px">أسامي قديمة مش مربوطة بحد</h3><div class="hint" style="margin-bottom:8px">دي أسامي اتكتبت في الأجهزة قبل كده. اربط كل اسم بصاحبه عشان أجهزته تتحسب عليه وتاخد لونه.</div>
-     ${stray.map(n=>`<div class="srow"><b>${esc(n)}</b><select data-stray="${esc(n)}"><option value="">سيبه</option>${r.map(x=>`<option value="${esc(x.uid)}">${esc(x.name)}</option>`).join('')}</select></div>`).join('')}`:''}
+   ${stray.length?`<h3 style="margin-top:14px">أسامي قديمة مش مربوطة بحد</h3><div class="hint" style="margin-bottom:8px">دي أسامي اتكتبت قبل كده. اربط كل اسم بصاحبه عشان أجهزته تتحسب عليه وتاخد لونه، أو اختار "🗑 امسحه" لو الاسم ملوش لازمة.</div>
+     ${stray.map(n=>`<div class="srow"><b>${esc(n)}</b><select data-stray="${esc(n)}"><option value="">سيبه</option><option value="__del">🗑 امسحه</option>${r.map(x=>`<option value="${esc(x.uid)}">${esc(x.name)}</option>`).join('')}</select></div>`).join('')}`:''}
    <button type="button" class="btn" data-act="roster-save" style="width:100%;margin-top:12px">حفظ الفنيين والألوان</button></div>`;
 }
 async function saveRoster(hideUid){
@@ -4877,12 +4885,16 @@ async function saveRoster(hideUid){
     const uid=el.dataset.ruid, old=prev.find(x=>x.uid===uid)||rosterList().find(x=>x.uid===uid)||{};
     return {uid,email:el.dataset.remail||old.email||'',name:normN(el.querySelector('.rname').value)||old.name||'',color:el.querySelector('.rcol').value,aliases:[...(old.aliases||[])]};
   });
+  const cs=rows.map(x=>x.color.toLowerCase()), dup=rows.find((x,i)=>cs.indexOf(cs[i])!==i);
+  if(dup&&!hideUid){toast('فيه اتنين بنفس اللون ('+dup.name+'). اختار لون مختلف لكل واحد',6000);return}
   rows.forEach(x=>{const old=prev.find(p=>p.uid===x.uid)||rosterList().find(p=>p.uid===x.uid); if(old&&old.name&&old.name!==x.name&&!x.aliases.includes(old.name))x.aliases.push(old.name)});
   box.querySelectorAll('[data-stray]').forEach(sel=>{const t=rows.find(x=>x.uid===sel.value); if(t&&!t.aliases.includes(sel.dataset.stray))t.aliases.push(sel.dataset.stray)});
+  const del=[...box.querySelectorAll('[data-stray]')].filter(x=>x.value==='__del').map(x=>x.dataset.stray);
   const hidden=prev.filter(x=>x.hidden&&!rows.some(r=>r.uid===x.uid));
   let list=[...rows,...hidden];
   if(hideUid)list=list.map(x=>x.uid===hideUid?{...x,hidden:true}:x);
-  if(await safe(()=>put('settings','main',{...stripId(settings()),roster:list})))toast(hideUid?'اتشال من الفنيين':'اتحفظت أسامي وألوان الفنيين');
+  const st=settings(), ign=[...new Set([...(st.ignoredNames||[]),...del])], team=(st.team||[]).filter(n=>!del.includes(normN(n)));
+  if(await safe(()=>put('settings','main',{...stripId(st),roster:list,ignoredNames:ign,team}))){toast(hideUid?'اتشال من الفنيين':del.length?'اتحفظ، واتمسح '+del.length+' من الأسامي القديمة':'اتحفظت أسامي وألوان الفنيين'); try{document.activeElement&&document.activeElement.blur()}catch(e){} renderSettings(); }
 }
 
 /* ---------- 2) الهيدر الصغير: اللوجو والحساب بس، والباقي في الإعدادات ---------- */
