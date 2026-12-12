@@ -754,6 +754,66 @@ body {
 .dhq{display:flex;gap:8px;margin:10px 0}.dhq .btn{flex:1;font-size:17px;font-weight:800;padding:14px 6px;border-radius:12px}
 #dh-day,#dh-from,#dh-to{font-size:18px;padding:14px}
 .algrp{margin:10px 0}.algrp>summary{font-size:18px;font-weight:800;padding:14px 10px;cursor:pointer}.algrp .al{margin-top:8px}
+
+/* ================= v5.0 ================= */
+/* هيدر صغير: اللوجو والحساب، وتحتهم شكل القائمة */
+.top{padding:8px 12px;margin-bottom:10px;gap:6px;flex-direction:column;align-items:stretch}
+.top .brand{font-size:16px;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:12px;padding:2px 4px;margin:-2px -4px;user-select:none;touch-action:manipulation}
+.top .brand:active{background:rgba(255,255,255,.18);transform:scale(.98)}
+.top .brand:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.top .brand .logo{width:34px;height:34px;padding:4px;border-radius:10px}
+.top .brand-sub{font-size:11px}
+.top .right{justify-content:flex-start}
+.top .shape-switch button{font-size:11.5px;padding:3px 9px}
+/* لوحة الحساب والشكل في الإعدادات */
+.qpanel .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.qpanel .qgrid .btn{width:100%}
+/* الفنيين وألوانهم */
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rrow .rcol{width:44px;height:44px;border:0;padding:0;background:none;border-radius:10px;cursor:pointer;flex:none}
+.rrow .rmid{flex:1;display:grid;gap:2px;min-width:0}
+.rrow .rname{font-size:16px;font-weight:700;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.rrow small{color:var(--muted);overflow-wrap:anywhere}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.srow select{max-width:55%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+/* فلاتر الحالات: كلها باينة من غير سحب، وأكبر */
+#chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;overflow:visible;padding-bottom:0;margin-bottom:10px}
+#chips .chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;font-size:15px;font-weight:700;border-radius:14px;min-height:48px}
+#chips .chip .c{font-size:15px}
+@media (max-width:600px){#chips{grid-template-columns:1fr 1fr}}
+#fbar select#techsel{font-size:15px;padding:8px 10px;border-radius:12px}
+/* نافذة السؤال */
+#ask4g{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+#ask4g .askbox{background:var(--surface);color:var(--ink);border-radius:18px;padding:18px;max-width:440px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.3);max-height:85vh;overflow:auto}
+#ask4g h3{margin:0 0 8px;font-size:19px}
+#ask4g .askbtns{display:grid;gap:8px;margin-top:14px}
+#ask4g .askbtns .btn{width:100%;padding:13px;font-size:16px}
+/* قايمة التجار */
+.sxw{position:relative;display:flex;align-items:stretch;gap:6px}
+.sxw>input,.sxw>.mw{flex:1;min-width:0}
+.sxbtn{flex:none;width:46px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:16px;cursor:pointer}
+.sxl{position:absolute;top:100%;inset-inline:0;z-index:60;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:240px;overflow:auto}
+.sxl button{display:block;width:100%;text-align:start;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:15px;cursor:pointer}
+.sxl button:hover{background:var(--accent-soft)}
+.sxnew{padding:10px 14px;color:var(--muted);font-size:13px}
+/* إيراد الأجهزة كزرار */
+.row.revbtn{width:100%;background:var(--accent-soft);border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;color:var(--ink);cursor:pointer;font:inherit;text-align:start}
+.row.revbtn u{color:var(--accent);font-size:13px;text-decoration:none;font-weight:700;margin-inline-start:6px}
+.revitem{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:start;cursor:pointer;color:inherit;font:inherit;display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* نتيجة الفحص */
+.inspbtn{display:grid;gap:2px;width:100%;margin:0 0 12px;padding:16px;border:0;border-radius:16px;cursor:pointer;color:#fff;font-size:19px;font-weight:800;text-align:center;
+  background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 18px -4px rgba(234,88,12,.55)}
+.inspbtn small{font-size:12.5px;font-weight:600;opacity:.92}
+.inspbtn:active{transform:scale(.98)}
+@media (prefers-reduced-motion:no-preference){.inspbtn{animation:inspglow 2.4s ease-in-out infinite}@keyframes inspglow{0%,100%{box-shadow:0 6px 18px -4px rgba(234,88,12,.55)}50%{box-shadow:0 6px 26px 0 rgba(234,88,12,.75)}}}
+.insplist{border-inline-start:4px solid #ea580c}
+.inspitem{padding:8px 0;border-bottom:1px solid var(--line)}
+.inspitem:last-child{border-bottom:0}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-align:start}
+/* المرجع: قسمين */
+.kbmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kbmode button{padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:800;cursor:pointer}
+.kbmode button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 </style>
 
 <div id="app" dir="rtl">
@@ -766,13 +826,6 @@ body {
         <button type="button" data-act="set-shape" data-shape="top" title="القائمة فوق">⬒ فوق</button>
         <button type="button" data-act="set-shape" data-shape="bottom" title="القائمة تحت">⬓ تحت</button>
       </div>
-      <button class="cap-btn" data-act="usearch" aria-label="بحث شامل" type="button" title="بحث شامل في كل البرنامج">🔎</button>
-      <button class="cap-btn" data-act="quick-theme" id="themeBtn" type="button" title="تبديل الوضع الليلي / النهاري">🌙 ليلي</button>
-      <button class="cap-btn" data-act="open-appearance" type="button" title="تغيير الألوان والخطوط والشكل">🎨 الألوان والخط</button>
-      <button class="cap-btn" data-act="guide-open" type="button" title="دليل استخدام البرنامج">📖 الدليل</button>
-      <button class="cap-btn" data-act="about-dev" type="button" title="التعريف بالمبرمج والبرنامج">ℹ️ عن المبرمج</button>
-      <button class="cap-btn" data-act="account" type="button" title="إعدادات حسابي">حسابي</button>
-      <button class="cap-btn danger-pill" data-act="logout" type="button" title="تسجيل الخروج">⎋ خروج</button>
     </div>
   </header>
   <div id="demobar"></div>
@@ -872,10 +925,9 @@ const ST=[
  {k:'check',l:'جاري الفحص',c:'st-check'},
  {k:'part',l:'محتاج قطعة غيار',c:'st-part'},
  {k:'ready',l:'جاهز للتسليم',c:'st-ready'},
- {k:'hold',l:'جاهز - في انتظار العميل',c:'st-hold'},
  {k:'done',l:'تم التسليم',c:'st-done'}
 ];
-const STM=Object.fromEntries(ST.map(s=>[s.k,s]));
+const STM=Object.fromEntries(ST.map(s=>[s.k,s])); STM.hold=STM.ready;
 const QUALS=['أصلي','كوبي','تقليد','مستعمل شغال','غير محدد'];
 const EXPTYPES=['مرتبات','إيجار','كهرباء','إنترنت','مستهلكات (شاي وسكر)','نظافة','أخرى'];
 const METHODS=['نقدي','فودافون كاش','إنستاباي','محفظة أخرى'];
@@ -1339,7 +1391,7 @@ const finSettings=()=>cache.fin_settings.find(x=>x.id==='main')||{};
 const alertDays=()=>{const n=Number(settings().alertDays);return n>0?n:7};
 const priHigh=()=>{const n=Number(settings().priHigh);return n>0?n:500};
 const priMid=()=>{const n=Number(settings().priMid);return n>0?n:200};
-const teamNames=()=>[...new Set([...(settings().team||[]),...cache.members.filter(m=>m.approved&&!m.disabled).map(m=>(m.name||'').trim()).filter(Boolean)])];
+const teamNames=()=>{const r=rosterList(); if(r.length)return r.map(x=>x.name); return [...new Set([...(settings().team||[]),...cache.members.filter(m=>m.approved&&!m.disabled).map(m=>(m.name||'').trim()).filter(Boolean)])]};
 const devs=()=>cache.devices;
 const partCost=d=>(d.parts||[]).reduce((s,p)=>s+num(p.price)+num(p.shipping),0);
 /* تكلفة القطع بتتحسب على الأجهزة اللي اتسلمت في الفترة (نفس يوم الإيراد) */
@@ -1449,20 +1501,21 @@ function priLevel(d){const p=expProfit(d);return p>=priHigh()?'high':p>=priMid()
 const PRI_LABEL={high:'أولوية عالية',mid:'أولوية متوسطة',low:'أولوية عادية'};
 function renderFbar(){
   const el=$('#fbar'); if(!el)return;
-  const techs=[...new Set([...teamNames(),...devs().map(d=>d.tech).filter(Boolean)])];
-  const sig=JSON.stringify([techs,S.sort,S.tech]);
+  const techs=teamNames(); const cntBy=t=>devs().filter(d=>regName(d)===t).length;
+  const sig=JSON.stringify([techs,techs.map(cntBy),S.sort,S.tech]);
   if(el.dataset.sig===sig)return; el.dataset.sig=sig;
-  el.innerHTML=`<button class="chip ${S.sort==='prio'?'on':''}" data-sort="prio">الأهم أولاً</button><button class="chip ${S.sort!=='prio'?'on':''}" data-sort="new">الأحدث أولاً</button><select id="techsel" aria-label="فلتر الفني"><option value="">كل الفنيين</option>${techs.map(t=>`<option value="${esc(t)}" ${S.tech===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  el.innerHTML=`<button class="chip ${S.sort==='prio'?'on':''}" data-sort="prio">الأهم أولاً</button><button class="chip ${S.sort!=='prio'?'on':''}" data-sort="new">الأحدث أولاً</button><select id="techsel" aria-label="فلتر الفني"><option value="">كل الفنيين</option>${techs.map(t=>`<option value="${esc(t)}" ${S.tech===t?'selected':''}>${esc(t)} (${cntBy(t)})</option>`).join('')}</select>`;
 }
 function filtered(){
   const q=S.q.trim().toLowerCase();
   return devs().filter(d=>{
-    if(S.tech&&d.tech!==S.tech)return false;
+    if(S.tech&&regName(d)!==S.tech)return false;
     if(S.filter==='all'&&d.status==='done'&&!q)return false;
     if(S.filter==='stale'&&!isStale(d))return false;
-    if(S.filter!=='all'&&S.filter!=='stale'&&d.status!==S.filter)return false;
+    if(S.filter==='ready'){ if(d.status!=='ready'&&d.status!=='hold')return false; }
+    else if(S.filter!=='all'&&S.filter!=='stale'&&d.status!==S.filter)return false;
     if(!q)return true;
-    return [d.customer,d.phone,d.model,d.imei,d.issue,String(d.no||'')].some(x=>String(x||'').toLowerCase().includes(q));
+    return [d.customer,d.phone,d.model,d.imei,d.issue,String(d.no||''),d.price!=null&&d.price!==''?String(d.price):'',...(d.payments||[]).map(p=>String(p.amount))].some(x=>String(x||'').toLowerCase().includes(q));
   }).sort((a,b)=>{
     const dn=(a.status==='done')-(b.status==='done'); if(dn)return dn;
     if(S.sort==='prio'){
@@ -1473,7 +1526,7 @@ function filtered(){
   });
 }
 function renderChips(){
-  const cnt=k=>k==='all'?devs().filter(d=>d.status!=='done').length:k==='stale'?devs().filter(isStale).length:devs().filter(d=>d.status===k).length;
+  const cnt=k=>k==='all'?devs().filter(d=>d.status!=='done').length:k==='stale'?devs().filter(isStale).length:k==='ready'?devs().filter(d=>d.status==='ready'||d.status==='hold').length:devs().filter(d=>d.status===k).length;
   const all=[{k:'all',l:'الكل'},...ST,{k:'stale',l:'متأخر'}];
   $('#chips').innerHTML=all.map(s=>`<button class="chip ${S.filter===s.k?'on':''}" data-filter="${s.k}">${s.l}<span class="c">${cnt(s.k)}</span></button>`).join('');
 }
@@ -1509,7 +1562,7 @@ function openDevice(id){
     <div class="g2">${field('اسم العميل',`<input id="f-customer" value="${esc(v.customer)}" required>`)}${field('رقم التليفون',`<input id="f-phone" type="tel" inputmode="tel" dir="ltr" value="${esc(v.phone)}">`)}</div>
     <div class="g2">${field('نوع الجهاز',`<input id="f-model" value="${esc(v.model)}" placeholder="مثال: Redmi A1 Plus">`)}${field('السيريال / IMEI (اختياري)',`<input id="f-imei" class="mono" inputmode="numeric" dir="ltr" value="${esc(v.imei)}">`)}</div>
     ${field('العطل المذكور',`<textarea id="f-issue">${esc(v.issue)}</textarea>`)}
-    <div class="g2">${field('اسم المستلم',`<input id="f-receiver" list="dl-people" value="${esc(v.receiver)}">`)}${field('الفني المسؤول',`<input id="f-tech" list="dl-people" value="${esc(v.tech)}">`)}</div>
+    <div class="g2">${field('اسم المستلم',techSelect('f-receiver',d?v.receiver:(v.receiver||byWho())))}${field('الفني المسؤول',techSelect('f-tech',v.tech))}</div>
     <div class="g2">${field(d?'تاريخ الدخول':'تاريخ الدخول (تلقائي)',`<input id="f-entry" type="date" value="${esc(v.entryDate||today())}">`)}${field(d?'وقت الدخول':'وقت الدخول (تلقائي)',`<input id="f-entry-time" type="time" value="${esc(v.entryTime||nowTime())}">`)}</div>
     ${field('معاد التسليم المتفق عليه',`<input id="f-due" value="${esc(v.due)}" placeholder="بعد ساعتين / بكرة / بعد يومين">`)}
     ${field('درجة الصعوبة',`<select id="f-diff"><option value="">غير محدد</option>${['سهل','متوسط','صعب'].map(x=>`<option ${v.diff===x?'selected':''}>${x}</option>`).join('')}</select>`)}
@@ -1544,10 +1597,11 @@ async function saveDevice(){
   if(id){
     if(await safe(()=>patch('devices',id,base))){toast('اتحفظ');}
   }else{
+    const links=await askSimilar(base);
     const no=devs().reduce((m,d)=>Math.max(m,d.no||0),0)+1;
     const nid=newId('devices');
     const now=Date.now();
-    const ok=await safe(()=>put('devices',nid,{...base,no,status:'check',addedBy:byWho(),createdAt:now,statusAt:now,deliveredAt:'',parts:[],payments:[],warranty:{on:false,months:0,start:''}}));
+    const ok=await safe(()=>put('devices',nid,{...base,links,no,status:'check',addedBy:byWho(),createdAt:now,statusAt:now,deliveredAt:'',parts:[],payments:[],warranty:{on:false,months:0,start:''}}));
     if(ok){toast('اتسجل الجهاز'); S.modal={type:'device',id:nid}; openDevice(nid);}
   }
 }
@@ -1741,7 +1795,7 @@ function renderMoney(){
   const pendingDeliver=devs().filter(d=>d.status!=='done'&&num(d.price)>0&&paidOf(d)>=num(d.price));
   const collected=devs().reduce((s,d)=>s+(d.payments||[]).filter(p=>inR(p.date,R)).reduce((a,p)=>a+num(p.amount),0),0);
   $('#report').innerHTML=`<div class="box"><h2>${esc(R.label)}</h2><div class="rows">
-    <div class="row"><span>إيراد ${devicesWord(done.length)} اتسلموا</span><span>${money(revenue)}</span></div>
+    <button type="button" class="row revbtn" data-act="rev-list"><span>إيراد ${devicesWord(done.length)} اتسلموا <u>اعرضهم ›</u></span><span>${money(revenue)}</span></button>
     <div class="row"><span>تكلفة قطع الأجهزة اللي اتسلمت</span><span class="crit">− ${money(costs)}</span></div>
     <div class="row"><span>خسائر صيانة</span><span class="crit">− ${money(lossP)}</span></div>
     <div class="row"><span>مصاريف تشغيلية</span><span class="crit">− ${money(expP)}</span></div>
@@ -1837,7 +1891,6 @@ function renderSettings(){
   const st=settings(), fs=finSettings();
   box.innerHTML=`<div class="box"><h2>الإعدادات</h2><form class="form" id="setform">
     ${field('التنبيه لو جهاز فضل من غير تحديث (بالأيام)',`<input id="s-days" type="number" inputmode="numeric" min="1" value="${alertDays()}">`)}
-    ${field('أسماء التيم (اسم في كل سطر)',`<textarea id="s-team" style="min-height:110px">${esc((st.team||[]).join('\n'))}</textarea>`)}
     ${field('كل كام جهاز العميل ياخد مكافأة (نقاط الولاء)',`<input id="s-loy" type="number" inputmode="numeric" min="1" value="${loyEvery()}">`)}
     ${field('اسم المركز (بيظهر في إيصال العميل)',`<input id="s-cname" value="${esc(st.centerName||'')}">`)}
     ${field('تليفون المركز (بيظهر في الإيصال)',`<input id="s-cphone" type="tel" dir="ltr" value="${esc(st.centerPhone||'')}">`)}
@@ -1850,7 +1903,7 @@ function renderSettings(){
   if(!canWipe()){const rb=document.querySelector('[data-act="reset-open"]'); if(rb&&rb.closest('.box'))rb.closest('.box').remove()}
   $('#setform').addEventListener('submit',async e=>{e.preventDefault();
     const days=Math.max(1,Math.round(num($('#s-days').value))||7);
-    const team=$('#s-team').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const team=settings().team||[];
     const ph=Math.round(num($('#s-phigh').value))||500, pm=Math.round(num($('#s-pmid').value))||200;
     if(pm>=ph){toast('رقم المتوسط لازم يكون أقل من رقم العالي');return}
     const ok1=await safe(()=>put('settings','main',{alertDays:days,team,centerName:$('#s-cname').value.trim(),centerPhone:$('#s-cphone').value.trim(),priHigh:ph,priMid:pm,loyEvery:Math.max(1,Math.round(num($('#s-loy').value))||5)}));
@@ -2860,7 +2913,7 @@ const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,
 const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const credKey=()=>'rc_cred_'+((session&&session.user&&session.user.id)||'');
 const myCred=()=>{try{return localStorage.getItem(credKey())||''}catch(e){return ''}};
-function myMemberName(){const uid=session&&session.user&&session.user.id; const m=cache.members.find(x=>x.id===uid); return (m&&m.name)||(session&&session.user&&(session.user.name||session.user.email))||'—'}
+function myMemberName(){const uid=session&&session.user&&session.user.id; const rr=rosterList().find(x=>x.uid===uid); if(rr&&rr.name)return rr.name; const m=cache.members.find(x=>x.id===uid); return (m&&m.name)||(session&&session.user&&(session.user.name||session.user.email))||'—'}
 function distM(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function getPos(){return new Promise((res,rej)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:20000,maximumAge:0}):rej({code:0}))}
 async function fpRegister(){
@@ -3204,7 +3257,7 @@ const devNo=d=>'#'+String(d.no||0).padStart(4,'0');
 const MUTE_KEY='rc_mute_v1';
 const getMute=()=>{try{return JSON.parse(localStorage.getItem(MUTE_KEY)||'[]')}catch(e){return []}};
 const setMute=a=>{try{localStorage.setItem(MUTE_KEY,JSON.stringify(a))}catch(e){}};
-const ALERT_TYPES={overdue:'معاد التسليم عدّى',late:'أجهزة متأخرة من غير تحديث',ready:'جاهز ومحدش استلمه',repeat:'أعطال متكررة',cust:'رسائل العملاء',signup:'طلبات تسجيل (للأدمن)',nodrawer:'يوم من غير جرد درج (للأدمن)',backup:'النسخة الشهرية (للأدمن)',lowstock:'مخزون قليل',swarr:'ضمان تاجر قرب ينتهي',absent:'حضور/انصراف ناقص آخر اليوم (للأدمن)'};
+const ALERT_TYPES={acct:'أخطاء في الحسابات',overdue:'معاد التسليم عدّى',late:'أجهزة متأخرة من غير تحديث',ready:'جاهز ومحدش استلمه',repeat:'أعطال متكررة',cust:'رسائل العملاء',signup:'طلبات تسجيل (للأدمن)',nodrawer:'يوم من غير جرد درج (للأدمن)',backup:'النسخة الشهرية (للأدمن)',lowstock:'مخزون قليل',swarr:'ضمان تاجر قرب ينتهي',absent:'حضور/انصراف ناقص آخر اليوم (للأدمن)'};
 const dueOver=d=>d.status!=='done'&&d.dueAt&&d.dueAt<today();
 const lateDevs=()=>devs().filter(d=>d.status!=='done'&&(isStale(d)||dueOver(d)));
 const statusDays=d=>Math.floor((Date.now()-(d.statusAt||d.createdAt||Date.now()))/864e5);
@@ -3256,6 +3309,7 @@ function computeAlerts(){
     if(new Date().getHours()>=20){const am=attMissing(); if(am&&(am.noIn.length||am.noOut.length))add(hi,'absent',{ic:'🕗',t:'حضور/انصراف ناقص النهاردة',s:[am.noIn.length?'ما سجّلوش حضور: '+am.noIn.join('، '):'',am.noOut.length?'ما سجّلوش انصراف: '+am.noOut.join('، '):''].filter(Boolean).join(' · '),act:'tab',tab:'att'})}
     if(backupDue())add(hi,'backup',{ic:'💾',t:'نسخة الشهر لسه ما اتنزلتش',s:'دوس ونزّلها على جهازك',act:'backup-json'});
   }
+  if(isAdmin||canFin)acctIssues().forEach(o=>add(hi,'acct',o));
   cache.inventory.filter(i=>num(i.min)>0&&num(i.qty)<=num(i.min)).sort((a,b)=>num(a.qty)-num(b.qty)).forEach(i=>add(lo,'lowstock',{ic:'📦',t:`${i.name||''}${i.model?' · '+i.model:''}`,s:`باقي ${num(i.qty)} (التنبيه عند ${num(i.min)})`,act:'open-item',id:i.id}));
   devs().forEach(d=>(d.parts||[]).forEach(p=>{const w=swInfo(p); if(w&&w.left>=0&&w.left<=7)add(lo,'swarr',{ic:'🛡️',t:`${p.name} · ${d.customer||''}`,s:`ضمان التاجر ينتهي بعد ${w.left} يوم`,act:'open-dev',id:d.id})}));
   return {hi,lo};
@@ -3271,9 +3325,11 @@ function alGroup(k,title,rows,defOpen,emptyHtml){
   return `<details class="box sec algrp" data-k="${k}" ${open?'open':''}><summary>${title} <span class="pill ${rows.length?'urgent':'st-check'} nb" style="position:static">${rows.length}</span></summary>${rows.length?rows.join(''):emptyHtml}</details>`;
 }
 function alGroups(hi,lo){
-  const dev=sortAlertsHi(hi.filter(a=>AL_DEV.includes(a.type))), adm=hi.filter(a=>!AL_DEV.includes(a.type));
+  const dev=sortAlertsHi(hi.filter(a=>AL_DEV.includes(a.type))); let adm=hi.filter(a=>!AL_DEV.includes(a.type));
   let out=alGroup('alDev','🔧 الأجهزة',dev.map(a=>alertRow(a,'hi')),true,'<div class="okbox">✅ مفيش تنبيهات على الأجهزة</div>');
   out+=alGroup('alStock','📦 المخزون وقطع الغيار',lo.slice(0,40).map(a=>alertRow(a,'lo')),false,'<div class="hint" style="padding:6px 4px">مفيش نواقص.</div>');
+  const acc=adm.filter(a=>a.type==='acct'); adm=adm.filter(a=>a.type!=='acct');
+  if(isAdmin||canFin)out=alGroup('alAcct','🧾 أخطاء في الحسابات',acc.map(a=>alertRow(a,'hi')),true,'<div class="okbox">✅ الحسابات مظبوطة</div>')+out;
   if(adm.length)out+=alGroup('alAdm','🔔 الإدارة والحضور والحسابات',adm.map(a=>alertRow(a,'hi')),true,'');
   return out;
 }
@@ -3725,7 +3781,7 @@ async function attAct(btn){
     const now=Date.now();
     if(await safe(()=>put('attendance',newId(),{uid,name:myMemberName(),kind,ts:now,date:iso(new Date(now)),lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),dist:Math.round(d),fp:how==='fp'?1:0,pw:how==='pw'?1:0}))){
       toast(kind==='in'?'اتسجل حضورك '+hm(now):'اتسجل انصرافك '+hm(now),4000);
-      openDrawerCount(kind==='in'?'open':'close',{home:kind==='in'});
+      afterAttDrawer(kind,uid);
     }
   }finally{btn.disabled=false;btn.innerHTML=old}
 }
@@ -3799,7 +3855,7 @@ function renderMoney(){
   const pendingDeliver=devs().filter(d=>d.status!=='done'&&num(d.price)>0&&paidOf(d)>=num(d.price));
   const collected=devs().reduce((s,d)=>s+(d.payments||[]).filter(p=>inR(p.date,R)).reduce((a,p)=>a+num(p.amount),0),0);
   $('#report').innerHTML=`<div class="box"><h2>${esc(R.label)}</h2><div class="rows">
-    <div class="row"><span>إيراد ${devicesWord(done.length)} اتسلموا</span><span>${money(revenue)}</span></div>
+    <button type="button" class="row revbtn" data-act="rev-list"><span>إيراد ${devicesWord(done.length)} اتسلموا <u>اعرضهم ›</u></span><span>${money(revenue)}</span></button>
     <div class="row"><span>تكلفة قطع الأجهزة اللي اتسلمت</span><span class="crit">− ${money(costs)}</span></div>
     <div class="row"><span>خسائر صيانة</span><span class="crit">− ${money(lossP)}</span></div>
     <div class="row"><span>المصروفات</span><span class="crit">− ${money(expP)}</span></div>
@@ -4043,7 +4099,6 @@ function renderSettings(){
   box.innerHTML=`<div class="box"><h2>الإعدادات</h2><form class="form" id="setform">
     ${field('اسمك (بيظهر في التحية)',`<input id="s-myname" value="${esc(st.adminName||'')}" placeholder="مثال: محمد">`)}
     ${field('التنبيه لو جهاز فضل من غير تحديث (بالأيام)',`<input id="s-days" type="number" inputmode="numeric" min="1" value="${alertDays()}">`)}
-    ${field('أسماء التيم (اسم في كل سطر)',`<textarea id="s-team" style="min-height:110px">${esc((st.team||[]).join('\n'))}</textarea>`)}
     ${field('كل كام جهاز العميل ياخد مكافأة ⭐ (نجمة جنب اسمه)',`<input id="s-loy" type="number" inputmode="numeric" min="1" value="${loyEvery()}">`)}
     <div class="hint">اسم المركز في الإيصال: ${BRAND} · التليفون: ${BRAND_PHONE} (ثابتين).</div>
     <div class="g2">${field('أولوية عالية لو الربح المتوقع من (ج)',`<input id="s-phigh" type="number" inputmode="decimal" min="1" value="${priHigh()}">`)}${field('أولوية متوسطة لو الربح من (ج)',`<input id="s-pmid" type="number" inputmode="decimal" min="1" value="${priMid()}">`)}</div>
@@ -4057,7 +4112,7 @@ function renderSettings(){
   if(!canWipe()){const rb=document.querySelector('[data-act="reset-open"]'); if(rb&&rb.closest('.box'))rb.closest('.box').remove()}
   $('#setform').addEventListener('submit',async e=>{e.preventDefault();
     const days=Math.max(1,Math.round(num($('#s-days').value))||7);
-    const team=$('#s-team').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const team=settings().team||[];
     const ph=Math.round(num($('#s-phigh').value))||500, pm=Math.round(num($('#s-pmid').value))||300;
     if(pm>=ph){toast('رقم المتوسط لازم يكون أقل من رقم العالي');return}
     const expDeny=[...document.querySelectorAll('[data-exp]')].filter(x=>!x.checked).map(x=>x.dataset.exp);
@@ -4268,7 +4323,7 @@ renderDash = function(){
     <span class="pill st-check" style="cursor:pointer" data-act="open-appearance">🎨 ${esc(shapeInfo.n)} • اضغط للتغيير</span>
   </div>
   <div class="k5">${card('in','in','📥 دخلت النهارده',n('in'))}${card('open','work','🔧 لسه شغالين',n('open'))}${card('ready','ready','📦 جاهز للتسليم',n('ready'),'ready')}${card('out','out','✅ اتسلم النهارده',n('out'),'ok')}${card('stale','late','⏰ المتأخر',late,'late'+(late?' hot':''))}</div>
-  <div class="dsrch"><label>📅 دوّر بتاريخ (يطلعلك أجهزة اليوم ده)<input type="date" id="dv-date"></label></div>${techLegend()}`;
+  <div class="dsrch"><label>📅 دوّر بتاريخ (يطلعلك أجهزة اليوم ده)<input type="date" id="dv-date"></label></div>`;
 };
 
 appearanceHtml = function(){
@@ -4717,7 +4772,7 @@ function techColorMap(){
   const m={}; seq.forEach((n,i)=>m[n]=TECH_PAL[i%TECH_PAL.length]);
   _tcKey=key; _tcMap=m; return m;
 }
-const techColor=n=>techColorMap()[String(n||'').trim()]||'#64748b';
+const techColor=n=>{const r=canon(n); return r?r.color:'#64748b'};
 function techLegend(){
   const m=techColorMap(), names=Object.keys(m); if(!names.length)return '';
   return `<div class="tlegend"><span>ألوان الفنيين:</span>${names.map(n=>`<span class="who" style="background:${m[n]}">${esc(n)}</span>`).join('')}</div>`;
@@ -4760,6 +4815,349 @@ function sortAlertsHi(hi){
   const sorted=hi.filter(a=>dv(a)).map((a,i)=>({a,i,v:key(dv(a))})).sort((x,y)=>y.v-x.v||x.i-y.i).map(x=>x.a);
   return [...other,...(k==='profit'?sorted.map(a=>({...a,s:a.s+' · ربح متوقع '+fmt(expProfit(dv(a)))+' ج'})):sorted)];
 }
+
+/* ===================== v5.0: تعديلات ديسمبر (الهيدر، الفنيين، الحالات، المرجع، الحسابات) ===================== */
+
+/* ---------- 1) الفنيين: الهوية بالإيميل، والأدمن بس اللي يحدد الاسم واللون ---------- */
+var ROSTER_PAL=['#16a34a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#db2777','#65a30d'];
+function normN(n){return String(n||'').trim()}
+function rosterList(){
+  const PAL5=['#16a34a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#db2777','#65a30d'];
+  const saved=Array.isArray(settings().roster)?settings().roster:[];
+  const out=saved.filter(r=>r&&!r.hidden).map(r=>({...r}));
+  const known=new Set(saved.map(r=>r.uid));
+  cache.members.filter(m=>m.approved&&!m.disabled&&!known.has(m.id)).forEach(m=>{
+    out.push({uid:m.id,email:m.email||'',name:normN(m.name)||String(m.email||'').split('@')[0],aliases:[],auto:true});
+  });
+  const dis=new Set(cache.members.filter(m=>m.disabled).map(m=>m.id));
+  return out.filter(r=>!dis.has(r.uid)).map((r,i)=>({...r,color:r.color||PAL5[i%PAL5.length]}));
+}
+function canon(n){
+  n=normN(n); if(!n)return null;
+  const r=rosterList();
+  return r.find(x=>x.name===n)||r.find(x=>(x.aliases||[]).includes(n))||r.find(x=>x.email&&(x.email===n||x.email.split('@')[0]===n))||null;
+}
+function canonName(n){const r=canon(n); return r?r.name:normN(n)}
+function regName(d){return canonName(d.addedBy||d.receiver||'')}
+function techSelect(id,val){
+  const names=teamNames(), v=normN(val), cv=v?canonName(v):'';
+  const extra=cv&&!names.includes(cv)?`<option value="${esc(v)}" selected>${esc(v)} (مش في الفنيين)</option>`:'';
+  return `<select id="${id}"><option value="">— اختار —</option>${names.map(n=>`<option value="${esc(n)}" ${cv===n?'selected':''}>${esc(n)}</option>`).join('')}${extra}</select>`;
+}
+/* الأسامي اللي اتكتبت في البيانات ومش مربوطة بحد من الفنيين */
+function strayNames(){
+  const s=new Set();
+  const add=n=>{n=normN(n); if(n&&n!=='—'&&!canon(n))s.add(n)};
+  devs().forEach(d=>{add(d.addedBy);add(d.receiver);add(d.tech);add(d.statusBy);(d.payments||[]).forEach(p=>{add(p.receivedBy);add(p.by)});(d.insp||[]).forEach(x=>add(x.by))});
+  (settings().team||[]).forEach(add);
+  return [...s];
+}
+function rosterBoxHtml(){
+  if(!isAdmin)return '';
+  const saved=Array.isArray(settings().roster)?settings().roster:[];
+  let r=rosterList();
+  const me=session&&session.user;
+  if(me&&!r.some(x=>x.uid===me.id)&&!saved.some(x=>x.uid===me.id&&x.hidden))
+    r=[{uid:me.id,email:me.email||'',name:normN(settings().adminName)||'محمد',aliases:[],color:ROSTER_PAL[0],auto:true},...r].map((x,i)=>({...x,color:x.color||ROSTER_PAL[i%ROSTER_PAL.length]}));
+  const stray=strayNames();
+  return `<div class="box" id="rosterBox"><h2>👥 الفنيين وألوانهم</h2>
+   <div class="hint" style="margin-bottom:10px">كل إيميل = شخص واحد بلون واحد. الاسم واللون بيتعدلوا من هنا بس، والفني ميقدرش يغيرهم. الفني الجديد بيظهر هنا لما توافق على تسجيله.</div>
+   ${r.map(x=>`<div class="rrow" data-ruid="${esc(x.uid)}" data-remail="${esc(x.email||'')}">
+     <input type="color" class="rcol" value="${esc(x.color)}" aria-label="لون ${esc(x.name)}">
+     <div class="rmid"><input class="rname" value="${esc(x.name)}" aria-label="الاسم"><small class="mono">${esc(x.email||'')}</small>${(x.aliases||[]).length?`<small>أسماء قديمة: ${x.aliases.map(esc).join('، ')}</small>`:''}</div>
+     <button type="button" class="btn sm danger" data-act="roster-hide" data-ruid="${esc(x.uid)}" title="شيله من الفنيين">🗑</button></div>`).join('')||'<div class="hint">مفيش فنيين لسه.</div>'}
+   ${stray.length?`<h3 style="margin-top:14px">أسامي قديمة مش مربوطة بحد</h3><div class="hint" style="margin-bottom:8px">دي أسامي اتكتبت في الأجهزة قبل كده. اربط كل اسم بصاحبه عشان أجهزته تتحسب عليه وتاخد لونه.</div>
+     ${stray.map(n=>`<div class="srow"><b>${esc(n)}</b><select data-stray="${esc(n)}"><option value="">سيبه</option>${r.map(x=>`<option value="${esc(x.uid)}">${esc(x.name)}</option>`).join('')}</select></div>`).join('')}`:''}
+   <button type="button" class="btn" data-act="roster-save" style="width:100%;margin-top:12px">حفظ الفنيين والألوان</button></div>`;
+}
+async function saveRoster(hideUid){
+  const box=$('#rosterBox'); if(!box)return;
+  const prev=Array.isArray(settings().roster)?settings().roster:[];
+  const rows=[...box.querySelectorAll('.rrow')].map(el=>{
+    const uid=el.dataset.ruid, old=prev.find(x=>x.uid===uid)||rosterList().find(x=>x.uid===uid)||{};
+    return {uid,email:el.dataset.remail||old.email||'',name:normN(el.querySelector('.rname').value)||old.name||'',color:el.querySelector('.rcol').value,aliases:[...(old.aliases||[])]};
+  });
+  rows.forEach(x=>{const old=prev.find(p=>p.uid===x.uid)||rosterList().find(p=>p.uid===x.uid); if(old&&old.name&&old.name!==x.name&&!x.aliases.includes(old.name))x.aliases.push(old.name)});
+  box.querySelectorAll('[data-stray]').forEach(sel=>{const t=rows.find(x=>x.uid===sel.value); if(t&&!t.aliases.includes(sel.dataset.stray))t.aliases.push(sel.dataset.stray)});
+  const hidden=prev.filter(x=>x.hidden&&!rows.some(r=>r.uid===x.uid));
+  let list=[...rows,...hidden];
+  if(hideUid)list=list.map(x=>x.uid===hideUid?{...x,hidden:true}:x);
+  if(await safe(()=>put('settings','main',{...stripId(settings()),roster:list})))toast(hideUid?'اتشال من الفنيين':'اتحفظت أسامي وألوان الفنيين');
+}
+
+/* ---------- 2) الهيدر الصغير: اللوجو والحساب بس، والباقي في الإعدادات ---------- */
+function quickPanelHtml(){
+  return `<div class="box qpanel"><h2>⚙️ الحساب والشكل</h2><div class="qgrid">
+    <button type="button" class="btn soft" data-act="quick-theme" id="themeBtn">🌙 ليلي</button>
+    <button type="button" class="btn soft" data-act="open-appearance">🎨 الألوان والخط</button>
+    <button type="button" class="btn soft" data-act="usearch">🔎 بحث شامل</button>
+    <button type="button" class="btn soft" data-act="guide-open">📖 الدليل</button>
+    <button type="button" class="btn soft" data-act="about-dev">ℹ️ عن المبرمج</button>
+    <button type="button" class="btn soft" data-act="account">👤 حسابي</button>
+    <button type="button" class="btn danger" data-act="logout">⎋ خروج</button></div></div>`;
+}
+function goHome(){
+  if(S.modal&&!(S.modal.locked&&$('#drawform')))closeModal();
+  S.tab='devices'; S.filter='all'; S.q=''; S.tech='';
+  renderTab(); try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}
+}
+(function(){const b=$('#brandTop'); if(b){b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-label','الرجوع للرئيسية');
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}});}})();
+document.addEventListener('click',e=>{ if(e.target.closest('#brandTop')){ e.stopImmediatePropagation(); goHome(); } },true);
+
+var _v5Settings=renderSettings;
+renderSettings=function(){
+  const box=$('#settingsBox'); if(box&&box.contains(document.activeElement))return;
+  _v5Settings.apply(this,arguments);
+  const b=$('#settingsBox'); if(!b)return;
+  b.insertAdjacentHTML('afterbegin',quickPanelHtml()+rosterBoxHtml());
+  applyPrefs();
+};
+var _v5Me=renderMe;
+renderMe=function(){
+  _v5Me.apply(this,arguments);
+  const b=$('#meBox'); if(!b||b.querySelector('.qpanel'))return;
+  b.insertAdjacentHTML('afterbegin',quickPanelHtml()); applyPrefs();
+};
+
+/* ---------- نافذة سؤال صغيرة (فوق أي شاشة مفتوحة) ---------- */
+function ask4g(title,body,btns){
+  return new Promise(res=>{
+    let el=document.getElementById('ask4g'); if(el)el.remove();
+    el=document.createElement('div'); el.id='ask4g'; el.setAttribute('dir','rtl');
+    el.innerHTML=`<div class="askbox" role="alertdialog" aria-modal="true"><h3>${title}</h3><div class="askbody">${body}</div><div class="askbtns">${btns.map((b,i)=>`<button type="button" class="btn ${b.cls||''}" data-i="${i}">${b.l}</button>`).join('')}</div></div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-i]'); if(!b)return; el.remove(); res(btns[+b.dataset.i].v)});
+  });
+}
+
+/* ---------- 8) تحذير قطع الغيار قبل الإصلاح/التسليم ---------- */
+var _partsBypass=false;
+var PART_WORDS=/شاش|بطار|سوكت|فلات|ايسي|آي ?سي|اي ?سي|\bic\b|كاميرا|سماعة|ميكروفون|باغة|ضهر|زرار|شحن|screen|battery|lcd|flex/i;
+function partsCheckTarget(b){
+  const act=b.dataset.act;
+  if(act==='set-status'&&['ready','hold','done'].includes(b.dataset.k))return curDev();
+  if(act==='grp-move'&&['ready','hold'].includes(b.dataset.k))return devs().find(x=>x.id===b.dataset.id);
+  if(act==='deliver')return devs().find(x=>x.id===(b.dataset.id||(curDev()||{}).id));
+  return null;
+}
+document.addEventListener('click',async e=>{
+  if(_partsBypass)return;
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const d=partsCheckTarget(b); if(!d||d.status==='done'||(d.parts||[]).length||d.noPartsOk)return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const v=await ask4g('🔩 هل يوجد قطع غيار؟',`<p>جهاز <b>${esc(d.customer||'بدون اسم')}</b> · ${esc(d.model||'')} مفيش عليه أي قطعة غيار متسجلة.</p><p class="hint">لو اتغيّر فيه قطعة سجّلها الأول عشان الربح والحسابات تطلع صح.</p>`,
+    [{l:'✅ أيوه فيه، هسجلها',v:'yes'},{l:'❌ لأ، مفيش قطع',v:'no',cls:'soft'},{l:'رجوع',v:'back',cls:'ghost'}]);
+  if(v==='yes'){openDevice(d.id); setTimeout(()=>{const p=$('#p-name'); if(p){p.scrollIntoView({block:'center',behavior:'smooth'}); p.focus()} },150); toast('سجّل القطعة الأول وبعدين كمّل',5000); return}
+  if(v!=='no')return;
+  d.noPartsOk=true;
+  if(document.body.contains(b)){_partsBypass=true; try{b.click()}finally{_partsBypass=false}}
+  setTimeout(()=>devPatch(d.id,{noPartsOk:true}),400);
+},true);
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='devform'||_partsBypass)return;
+  const d=curDev(); if(!d||d.status==='done'||(d.parts||[]).length||d.noPartsOk)return;
+  if(!PART_WORDS.test(String($('#f-issue')&&$('#f-issue').value||d.issue||'')))return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const v=await ask4g('🔩 هل يوجد قطع غيار؟','<p>العطل شكله محتاج قطعة، ومفيش قطع غيار متسجلة على الجهاز.</p>',[{l:'✅ أيوه، هسجلها',v:'yes'},{l:'❌ لأ، احفظ كده',v:'no',cls:'soft'}]);
+  if(v==='yes'){const p=$('#p-name'); if(p){p.scrollIntoView({block:'center',behavior:'smooth'});p.focus()} return}
+  d.noPartsOk=true; devPatch(d.id,{noPartsOk:true}); saveDevice();
+},true);
+
+/* ---------- 9) قائمة التجار المنسدلة (والتاجر الجديد يتحفظ لوحده) ---------- */
+function enhanceSuppliers(root){
+  (root||document).querySelectorAll('input[list="dl-suppliers"]:not([data-sx])').forEach(inp=>{
+    inp.dataset.sx='1'; inp.removeAttribute('list'); inp.setAttribute('autocomplete','off');
+    const host=inp.closest('.mw')||inp; const w=document.createElement('span'); w.className='sxw';
+    host.parentElement.insertBefore(w,host); w.appendChild(host);
+    const btn=document.createElement('button'); btn.type='button'; btn.className='sxbtn'; btn.setAttribute('aria-label','اختار التاجر'); btn.textContent='▼';
+    const lst=document.createElement('div'); lst.className='sxl'; lst.hidden=true;
+    w.appendChild(btn); w.appendChild(lst);
+    const fill=()=>{const q=inp.value.trim().toLowerCase(); const all=suppliers().sort((a,b)=>a.localeCompare(b,'ar'));
+      const l=all.filter(x=>!q||x.toLowerCase().includes(q));
+      lst.innerHTML=(l.length?l.map(x=>`<button type="button" data-sv="${esc(x)}">${esc(x)}</button>`).join(''):'')+(q&&!all.some(x=>x.toLowerCase()===q)?`<div class="sxnew">➕ "${esc(inp.value.trim())}" تاجر جديد، هيتحفظ لوحده</div>`:'')+(!all.length&&!q?'<div class="sxnew">لسه مفيش تجار. اكتب اسم التاجر وهيتحفظ.</div>':'');};
+    btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation(); if(lst.hidden){inp.value&&suppliers().includes(inp.value)?(inp.dataset.q='',fill()):fill(); lst.hidden=false} else lst.hidden=true});
+    inp.addEventListener('input',()=>{fill(); lst.hidden=false});
+    inp.addEventListener('focus',()=>{fill(); lst.hidden=false});
+    lst.addEventListener('mousedown',e=>e.preventDefault());
+    lst.addEventListener('click',e=>{const o=e.target.closest('[data-sv]'); if(!o)return; e.stopPropagation(); inp.value=o.dataset.sv; inp.dispatchEvent(new Event('input',{bubbles:true})); lst.hidden=true});
+    inp.addEventListener('blur',()=>setTimeout(()=>{lst.hidden=true},150));
+  });
+}
+new MutationObserver(()=>enhanceSuppliers()).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- 10) "إيراد X أجهزة اتسلموا" ← قائمة الأجهزة، وكل جهاز يفتح ويتعدل ---------- */
+function openRevList(){
+  const R=range(), done=devs().filter(d=>d.status==='done'&&inR(d.deliveredAt,R)).sort((a,b)=>String(b.deliveredAt).localeCompare(String(a.deliveredAt)));
+  S.modal={type:'revlist'};
+  showModal(sheetHtml(`🧾 الأجهزة اللي اتسلمت (${done.length})`,`<div class="hint" style="margin-bottom:8px">${esc(R.label||'')} · دوس على أي جهاز تفتحه وتعدل فيه.</div>${done.length?done.map(d=>`<button type="button" class="item revitem" data-act="open-dev" data-id="${esc(d.id)}"><div class="t"><b>${esc(d.customer||'بدون اسم')}</b><div>${esc(d.model||'')} · #${String(d.no||0).padStart(4,'0')} · ${dshow(d.deliveredAt)}${regName(d)?' · '+esc(regName(d)):''}</div></div><span class="num">${fmt(d.price)} ج</span></button>`).join(''):'<div class="empty"><b>مفيش أجهزة اتسلمت في الفترة دي</b></div>'}`));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rev-list"]'); if(b){e.stopImmediatePropagation(); openRevList()}},true);
+
+/* ---------- 11) جرد الدرج إجباري على أول واحد يمضي حضور في اليوم ---------- */
+function afterAttDrawer(kind,uid){
+  if(kind!=='in'){openDrawerCount('close',{home:false}); return}
+  const t=today();
+  const othersIn=(cache.attendance||[]).some(r=>r.date===t&&(r.kind==='in'||r.kind==='perm_in')&&r.uid!==uid);
+  const countedToday=dcounts().some(c=>c.date===t&&c.type==='open');
+  if(othersIn||countedToday){S.tab='devices'; renderTab(); return}
+  openDrawerCount('open',{home:true});
+  S.modal.locked=true;
+  const sh=$('#modal .sheet'); if(sh){const x=sh.querySelector('.x'); if(x)x.remove(); sh.querySelectorAll('[data-act="draw-skip"]').forEach(b=>b.remove());
+    const h=sh.querySelector('#drawform .hint'); if(h)h.innerHTML='<b>إنت أول واحد يمضي النهارده.</b> لازم تعُد الفلوس اللي في الدرج وتكتب المبلغ قبل ما تكمّل.';}
+}
+document.addEventListener('click',e=>{
+  if(!(S.modal&&S.modal.locked&&$('#drawform')))return;
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  if(['veil','close','draw-skip'].includes(b.dataset.act)||e.target.closest('[data-tab]')){e.preventDefault();e.stopImmediatePropagation(); toast('اكتب مبلغ الجرد الأول وبعدين كمّل',4000)}
+},true);
+document.addEventListener('click',e=>{ if(S.modal&&S.modal.locked&&$('#drawform')&&e.target.closest('[data-tab],#brandTop')){e.preventDefault();e.stopImmediatePropagation();toast('اكتب مبلغ الجرد الأول وبعدين كمّل',4000)} },true);
+
+/* ---------- 13) مراجعة الحسابات: أي عجز أو زيادة أو حاجة متسجلتش ---------- */
+function ackList(){return slist('acctack','items')}
+function acctIssues(){
+  const out=[], ack=new Set(ackList()), since=addDays(today(),-60);
+  const A=(key,o)=>{ if(!ack.has(key))out.push({...o,akey:key}) };
+  const dn=d=>`${d.customer||'بدون اسم'} · ${d.model||''} #${String(d.no||0).padStart(4,'0')}`;
+  const debts=slist('debts','items');
+  devs().forEach(d=>{
+    const price=num(d.price), paid=paidOf(d), cost=partCost(d), recent=String(d.deliveredAt||d.entryDate||'')>=since;
+    if(d.status==='done'&&recent){
+      const left=price-paid, debt=debts.find(x=>x.devId===d.id&&!x.paid);
+      if(left>0.5&&!debt)A('left|'+d.id+'|'+paid,{ic:'💸',t:dn(d),s:`اتسلّم وفاضل ${fmt(left)} ج مش متسجلين لا مدفوع ولا آجل`,act:'open-dev',id:d.id});
+      if(price<=0)A('noprice|'+d.id,{ic:'🏷️',t:dn(d),s:'اتسلّم من غير ما يتكتب سعر',act:'open-dev',id:d.id});
+      if(!(d.parts||[]).length&&!d.noPartsOk&&PART_WORDS.test(String(d.issue||'')))A('noparts|'+d.id,{ic:'🔩',t:dn(d),s:'العطل شكله محتاج قطعة ومفيش قطع غيار متسجلة',act:'open-dev',id:d.id});
+    }
+    if(price>0&&paid>price+0.5)A('over|'+d.id+'|'+paid,{ic:'➕',t:dn(d),s:`المدفوع ${fmt(paid)} ج أكتر من السعر ${fmt(price)} ج (زيادة ${fmt(paid-price)} ج)`,act:'open-dev',id:d.id});
+    if(price>0&&cost>price&&recent)A('loss|'+d.id+'|'+cost,{ic:'📉',t:dn(d),s:`تكلفة القطع ${fmt(cost)} ج أعلى من سعر الإصلاح ${fmt(price)} ج`,act:'open-dev',id:d.id});
+    const ps=d.payments||[];
+    ps.forEach((p,i)=>{ if(num(p.amount)<=0)A('zpay|'+p.id,{ic:'0️⃣',t:dn(d),s:'دفعة متسجلة من غير مبلغ',act:'open-dev',id:d.id});
+      for(let j=0;j<i;j++){const q=ps[j]; const tp=payTs(p),tq=payTs(q); if(num(q.amount)===num(p.amount)&&q.date===p.date&&tp&&tq&&Math.abs(tp-tq)<5*60000){A('dup|'+p.id,{ic:'👯',t:dn(d),s:`دفعة ${fmt(p.amount)} ج متسجلة مرتين ورا بعض`,act:'open-dev',id:d.id});break}} });
+    debts.filter(x=>x.devId===d.id&&x.paid).forEach(x=>{ if(price>0&&paid<price-0.5)A('dpaid|'+x.id+'|'+paid,{ic:'🧾',t:dn(d),s:`الدين اتعلّم "اتدفع" بس اللي دخل ${fmt(paid)} ج من ${fmt(price)} ج`,act:'open-dev',id:d.id}) });
+  });
+  cache.expenses.forEach((x,i,arr)=>{ if(String(x.date)<since)return;
+    if(num(x.amount)<=0)A('zexp|'+x.id,{ic:'0️⃣',t:'مصروف: '+(x.item||x.type||'—'),s:'متسجل من غير مبلغ',act:'tab',tab:'money'});
+    const tw=arr.slice(0,i).find(y=>y.date===x.date&&num(y.amount)===num(x.amount)&&String(y.item||y.type||'')===String(x.item||x.type||'')&&(y.by||'')===(x.by||''));
+    if(tw)A('dexp|'+x.id,{ic:'👯',t:'مصروف: '+(x.item||x.type||'—'),s:`${fmt(x.amount)} ج متسجل مرتين في نفس اليوم (${dshow(x.date)})`,act:'tab',tab:'money'}); });
+  dcounts().filter(c=>String(c.date)>=addDays(today(),-7)&&c.diff!=null&&Math.abs(c.diff)>=0.5).forEach(c=>A('draw|'+c.id,{ic:'🧮',t:`جرد الدرج ${dshow(c.date)}${c.by?' · '+c.by:''}`,s:c.diff>0?`زيادة ${fmt(c.diff)} ج عن المفروض`:`عجز ${fmt(-c.diff)} ج عن المفروض`,act:'tab',tab:'money'}));
+  const bal=cashBalance(); if(bal<0)A('negbal|'+Math.round(bal),{ic:'⚠️',t:'رصيد المكان بالسالب',s:`الرصيد ${fmt(bal)} ج: غالبًا فيه فلوس دخلت ومتسجلتش`,act:'tab',tab:'money'});
+  return out;
+}
+/* زرار "اتراجع" جنب كل خطأ عشان يختفي بعد ما تراجعه */
+var _v5AlertRow=alertRow;
+alertRow=function(a,cls){
+  const h=_v5AlertRow(a,cls); if(a.type!=='acct'||!a.akey)return h;
+  return `<div class="alrow">${h}<button type="button" class="btn soft" data-act="acct-ack" data-k="${esc(a.akey)}" title="راجعته">✓</button></div>`;
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="acct-ack"]'); if(!b)return; e.stopImmediatePropagation();
+  if(await ssave('acctack',{items:[...ackList(),b.dataset.k].slice(-500)}))toast('اتعلّم إنه اتراجع');},true);
+
+/* ---------- 14) نتيجة الفحص + مرجع ملاحظات الأجهزة + هيستوري الجهاز ---------- */
+function sameDevices(d){
+  const im=digits(d.imei), ph=digits(d.phone), mo=normModel(d.model||''), cu=normN(d.customer).toLowerCase();
+  const ids=new Set(d.links||[]);
+  devs().forEach(x=>{ if(x.id===d.id)return; if((x.links||[]).includes(d.id))ids.add(x.id);
+    if(im.length>=6&&digits(x.imei)===im)ids.add(x.id); });
+  return devs().filter(x=>ids.has(x.id)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+}
+function similarCandidates(base){
+  const im=digits(base.imei), ph=digits(base.phone), mo=normModel(base.model||''), cu=normN(base.customer).toLowerCase();
+  return devs().filter(x=>{
+    if(im.length>=6&&digits(x.imei)===im)return true;
+    if(ph.length>=8&&digits(x.phone)===ph)return true;
+    if(cu&&mo&&normN(x.customer).toLowerCase()===cu&&normModel(x.model||'')===mo)return true;
+    return false;
+  }).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,5);
+}
+async function askSimilar(base){
+  const c=similarCandidates(base); if(!c.length)return [];
+  const v=await ask4g('📱 الجهاز ده متسجل قبل كده؟',`<p>لقيت أجهزة شبهه اتسجلت قبل كده (نفس الـ IMEI أو رقم التليفون أو اسم العميل مع الموديل):</p>${c.map(x=>`<div class="item"><div class="t"><b>${esc(x.customer||'بدون اسم')} · ${esc(x.model||'')}</b><div>#${String(x.no||0).padStart(4,'0')} · دخل ${dshow(x.entryDate||'')} · ${esc(x.issue||'')}</div></div></div>`).join('')}<p><b>هو نفس الجهاز؟</b></p>`,
+    [{l:'✅ أيوه نفس الجهاز، اربطه',v:'same'},{l:'🆕 لأ، جهاز جديد',v:'new',cls:'soft'}]);
+  return v==='same'?c.map(x=>x.id):[];
+}
+function inspBlockHtml(d){
+  const list=[...(d.insp||[])].sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const hist=sameDevices(d);
+  return `<button type="button" class="inspbtn" data-act="insp-add">🔬 نتيجة الفحص<small>اكتب أو سجّل بصوتك اللي لقيته في الجهاز</small></button>
+   ${list.length?`<div class="box insplist"><h3 style="margin:0 0 6px">🔬 نتايج الفحص (${list.length})</h3>${list.map((x,i)=>`<div class="inspitem"><div class="by">${list.length-i}) ${dshow(x.date)} ${x.ts?hm(x.ts):''}${x.by?' · '+esc(x.by):''}</div><div>${esc(x.text).replace(/\n/g,'<br>')}</div></div>`).join('')}</div>`:''}
+   ${hist.length?`<details class="box sec" open><summary>📜 هيستوري الجهاز ده (${hist.length} ${hist.length===1?'مرة قبل كده':'مرات قبل كده'})</summary>${hist.map(x=>`<div class="inspitem"><button type="button" class="t linkbtn" data-act="open-dev" data-id="${esc(x.id)}"><b>#${String(x.no||0).padStart(4,'0')} · دخل ${dshow(x.entryDate||'')}</b> · ${esc((STM[x.status]||{}).l||'')}</button><div>العطل: ${esc(x.issue||'—')}</div>${(x.parts||[]).length?`<div>القطع: ${x.parts.map(p=>esc(p.name)).join('، ')}</div>`:''}${(x.insp||[]).map(n=>`<div class="hint">🔬 ${dshow(n.date)}: ${esc(n.text)}</div>`).join('')}</div>`).join('')}</details>`:''}`;
+}
+var _v5RDS=refreshDeviceSections;
+refreshDeviceSections=function(){
+  _v5RDS.apply(this,arguments);
+  const box=$('#devExtra'); if(!box||!S.modal||!S.modal.id)return;
+  const d=devs().find(x=>x.id===S.modal.id); if(!d)return;
+  const sh=box.closest('.sheet'); if(!sh)return;
+  let w=sh.querySelector('.inspwrap'); if(!w){w=document.createElement('div'); w.className='inspwrap'; const hd=sh.querySelector('.hd'); hd?hd.after(w):sh.prepend(w)}
+  w.innerHTML=inspBlockHtml(d);
+};
+function openInsp(d){
+  S.modal={type:'insp',id:d.id};
+  showModal(sheetHtml('🔬 نتيجة الفحص',`<div class="hint" style="margin-bottom:8px">${esc(d.customer||'')} · ${esc(d.model||'')} #${String(d.no||0).padStart(4,'0')}</div>
+   <form class="form" id="inspform">${field('اللي لقيته في الفحص',`<textarea id="in-text" style="min-height:150px" placeholder="مثال: تم فحص الجهاز ووجدت مشكلة في خروج فولت الـ VPH، التحليل المبدئي تغيير آي سي الشحن واستكمال الفحص" required></textarea>`)}
+   <button class="btn" type="submit">حفظ نتيجة الفحص</button><button class="btn ghost" type="button" data-act="insp-back">رجوع للجهاز</button></form>`));
+  attachMics($('#modal'));
+  $('#inspform').addEventListener('submit',async e=>{e.preventDefault();
+    const text=$('#in-text').value.trim(); if(!text){toast('اكتب نتيجة الفحص');return}
+    const cur=devs().find(x=>x.id===d.id)||d, now=Date.now();
+    const rec={id:'n'+now.toString(36),ts:now,date:iso(new Date(now)),by:byWho(),text};
+    if(await devPatch(d.id,{insp:[...(cur.insp||[]),rec]})){toast('اتحفظت نتيجة الفحص واتضافت للمرجع'); openDevice(d.id)}
+  });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="insp-add"],[data-act="insp-back"]'); if(!b)return; e.stopImmediatePropagation();
+  if(b.dataset.act==='insp-back'){const id=S.modal&&S.modal.id; if(id)openDevice(id); return}
+  const d=curDev(); if(d)openInsp(d);},true);
+
+/* المرجع: قسمين */
+S.kbMode=S.kbMode||'rep';
+function renderInspRef(){
+  const el=$('#kbNotes'); if(!el)return;
+  const q=String(S.inq||'').trim().toLowerCase();
+  const rows=[]; devs().forEach(d=>(d.insp||[]).forEach(n=>rows.push({d,n})));
+  const f=rows.filter(({d,n})=>!q||[d.customer,d.model,d.phone,d.imei,n.text,n.by,String(d.no||'')].some(x=>String(x||'').toLowerCase().includes(q))).sort((a,b)=>(b.n.ts||0)-(a.n.ts||0));
+  const byDay={}; f.forEach(r=>{(byDay[r.n.date]=byDay[r.n.date]||[]).push(r)});
+  const days=Object.keys(byDay).sort().reverse();
+  el.innerHTML=days.length?days.map(day=>{const L=byDay[day], nd=new Set(L.map(r=>r.d.id)).size;
+    return `<div class="box"><h3 style="margin:0 0 8px">📅 ${dshow(day)} · فحصت ${nd} ${nd===1?'جهاز':'أجهزة'}</h3>${L.map(({d,n})=>`<button type="button" class="item revitem" data-act="open-dev" data-id="${esc(d.id)}"><div class="t"><b>${esc(d.customer||'بدون اسم')} · ${esc(d.model||'')} #${String(d.no||0).padStart(4,'0')}</b><div>${esc(n.text)}</div><div class="by">${n.ts?hm(n.ts):''}${n.by?' · '+esc(n.by):''}</div></div><span class="ac">›</span></button>`).join('')}</div>`}).join('')
+    :`<div class="empty"><b>${rows.length?'مفيش نتايج':'لسه مفيش ملاحظات أجهزة'}</b>${rows.length?'جرب كلمة تانية.':'افتح أي جهاز ودوس "🔬 نتيجة الفحص"، والملاحظة هتظهر هنا لوحدها.'}</div>`;
+}
+function kbModeBar(){
+  const v=$('#view'); if(!v||S.tab!=='kb')return;
+  if(!$('#kbMode')){
+    v.insertAdjacentHTML('afterbegin',`<div class="kbmode" id="kbMode"><button type="button" data-kbm="rep">🔁 الأعطال المتكررة</button><button type="button" data-kbm="notes">🔬 ملاحظات الأجهزة</button></div><div id="kbNotesWrap" hidden><input class="search" id="inq" type="search" placeholder="دور بالموديل أو اسم العميل أو IMEI أو كلمة من الملاحظة" style="width:100%;margin-bottom:10px"><div id="kbNotes"></div></div>`);
+    const iq=$('#inq'); iq.value=S.inq||''; iq.addEventListener('input',()=>{S.inq=iq.value;renderInspRef()});
+  }
+  const notes=S.kbMode==='notes';
+  v.querySelectorAll('[data-kbm]').forEach(b=>b.classList.toggle('on',b.dataset.kbm===S.kbMode));
+  ['#kbTop','#kblist'].forEach(s=>{const x=$(s); if(x)x.hidden=notes}); const tl=v.querySelector('.tools'); if(tl)tl.hidden=notes;
+  $('#kbNotesWrap').hidden=!notes;
+  if(notes)renderInspRef();
+}
+var _v5Kb=renderKb;
+renderKb=function(){ _v5Kb.apply(this,arguments); kbModeBar(); };
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kbm]'); if(!b)return; S.kbMode=b.dataset.kbm; kbModeBar();});
+
+/* أول مرة الأدمن يفتح: يتضاف هو كمان لقايمة الفنيين (بعد ما الإعدادات تتحمّل) */
+var _rosterInit=false;
+var _v5RD=renderData;
+renderData=function(){
+  _v5RD.apply(this,arguments);
+  if(_rosterInit||S.demo||!isAdmin||!session||!session.user)return;
+  if(!cache.settings.find(x=>x.id==='main'))return;
+  _rosterInit=true;
+  const saved=Array.isArray(settings().roster)?settings().roster:null;
+  if(saved&&saved.some(x=>x.uid===session.user.id))return;
+  const me={uid:session.user.id,email:session.user.email||'',name:normN(settings().adminName)||'محمد',aliases:[]};
+  const base=saved||rosterList().map(({auto,...x})=>x);
+  safe(()=>put('settings','main',{...stripId(settings()),roster:[me,...base.filter(x=>x.uid!==me.uid)]}));
+};
+/* أزرار حفظ/شيل الفنيين */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="roster-save"],[data-act="roster-hide"]'); if(!b)return; e.stopImmediatePropagation();
+  if(b.dataset.act==='roster-save')return saveRoster();
+  if(b.dataset.armed){saveRoster(b.dataset.ruid);return}
+  b.dataset.armed='1'; b.textContent='متأكد؟'; toast('دوس تاني عشان تشيله من الفنيين'); setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='🗑'}},4000);
+},true);
 
 boot();
 })();
