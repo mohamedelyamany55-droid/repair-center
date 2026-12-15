@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* أيقونة واتساب جنب الرقم (الكورسات) */
 .cbph{display:inline-flex;align-items:center;gap:5px;margin-inline-end:6px}
 .cbwa{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#25d366;color:#fff;font-size:15px;line-height:1;text-decoration:none;border:0;cursor:pointer;flex:none}
@@ -830,6 +830,21 @@ html,body{overflow-x:hidden;overscroll-behavior-x:none}
 #y-holder,#tr-from,#tr-to{font-size:17px;padding:13px 10px}
 .savebar{position:sticky;bottom:-4px;margin-top:14px;padding:10px 0 6px;background:linear-gradient(to top,var(--bg) 78%,transparent);z-index:5}.savebar .btn{width:100%;font-size:19px;font-weight:800;padding:16px}
 .sellbtn{margin-inline-end:8px;font-size:15px;font-weight:800;padding:8px 14px}
+
+.cbx{position:relative;min-width:0}
+.cbx input{padding-inline-end:92px!important;width:100%}
+.cbxb{position:absolute;inset-inline-end:46px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;border-radius:10px}
+.cbxl{position:absolute;inset-inline:0;top:calc(100% + 4px);max-height:260px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.cbxo{padding:13px 14px;font-size:17px;font-weight:700;border-bottom:1px solid var(--line);cursor:pointer}.cbxo:last-child{border-bottom:0}.cbxo:active{background:var(--line)}.cbxnew{color:var(--good)}
+
+/* phones: the menu fits the screen (no side scrolling), page never pans sideways */
+html,body{max-width:100vw;touch-action:pan-y pinch-zoom}
+.nav-in,.chips{touch-action:pan-x pan-y}
+@media (max-width:600px){
+ :root .nav-in{overflow-x:hidden!important;flex-wrap:wrap!important;justify-content:center}
+ :root .nav-in .tab{flex:1 1 22%!important;min-width:0!important;padding-inline:4px!important}
+ :root .nav-in .tab .tl{font-size:12px}
+}
 </style>
 
 <div id="app" dir="rtl">
@@ -1420,7 +1435,27 @@ function staleDays(d){return Math.floor((Date.now()-(d.statusAt||d.createdAt||Da
 function people(){ const s=new Set(teamNames()); devs().forEach(d=>{if(d.receiver)s.add(d.receiver);if(d.tech)s.add(d.tech);(d.payments||[]).forEach(p=>{if(p.receivedBy)s.add(p.receivedBy)})}); return [...s]; }
 function suppliers(){ const s=new Set(); devs().forEach(d=>(d.parts||[]).forEach(p=>p.supplier&&s.add(p.supplier))); cache.inventory.forEach(i=>i.supplier&&s.add(i.supplier)); slist('quotes','items').forEach(x=>x.sup&&s.add(x.sup)); return [...s]; }
 const PTYPES_DEF=['شاشة','بطارية','فلاتة شحن','فلاتة موصلة للشاشة','كاميرا','آي سي'];
-const ptypes=()=>[...new Set([...PTYPES_DEF,...slist('ptypes','items').map(x=>String(x||'').trim()).filter(Boolean)])];
+const ptypes=()=>[...new Set(allCats().map(x=>String(x||'').trim()).filter(Boolean))];
+/* combo box: one field, arrow inside it, list opens on tap */
+const CBX_SRC={'p-name':()=>ptypes(),'p-sup':()=>suppliers()};
+const cbx=(id,ph)=>`<div class="cbx"><input id="${id}" autocomplete="off" placeholder="${ph||''}"><button type="button" class="cbxb" tabindex="-1" aria-label="القايمة">▾</button><div class="cbxl" hidden></div></div>`;
+function cbxOpen(w,all){
+  const inp=w.querySelector('input'), box=w.querySelector('.cbxl'), src=(CBX_SRC[inp.id]||(()=>[]))();
+  const q=all?'':inp.value.trim().toLowerCase();
+  let L=src.filter(x=>!q||String(x).toLowerCase().includes(q));
+  let h=L.map(x=>`<div class="cbxo" data-v="${esc(x)}">${esc(x)}</div>`).join('');
+  if(inp.value.trim()&&!src.some(x=>String(x).trim()===inp.value.trim()))h+=`<div class="cbxo cbxnew" data-v="${esc(inp.value.trim())}">➕ إضافة «${esc(inp.value.trim())}» كنوع جديد</div>`;
+  if(!h)h='<div class="cbxo muted">اكتب الاسم الجديد</div>';
+  box.innerHTML=h; box.hidden=false;
+}
+const cbxCloseAll=()=>document.querySelectorAll('.cbxl').forEach(b=>b.hidden=true);
+document.addEventListener('click',e=>{
+  const o=e.target.closest('.cbxo'); if(o){e.preventDefault();e.stopPropagation(); const w=o.closest('.cbx'); const i=w.querySelector('input'); if(o.dataset.v!==undefined){i.value=o.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}))} cbxCloseAll(); return}
+  const b=e.target.closest('.cbxb'); if(b){e.preventDefault();e.stopPropagation(); const w=b.closest('.cbx'); const open=!w.querySelector('.cbxl').hidden; cbxCloseAll(); if(!open)cbxOpen(w,true); return}
+  const i=e.target.closest('.cbx input'); if(i){cbxCloseAll(); cbxOpen(i.closest('.cbx'),true); return}
+  if(!e.target.closest('.cbx'))cbxCloseAll();
+},true);
+document.addEventListener('input',e=>{const i=e.target; if(i&&i.matches&&i.matches('.cbx input'))cbxOpen(i.closest('.cbx'),false)});
 function holdersList(){
   const set=new Set([DRAWER,MAINSAFE,CWALLET,...people()]);
   devs().forEach(d=>(d.payments||[]).forEach(p=>{if(p.holder)set.add(p.holder)}));
@@ -1683,9 +1718,7 @@ function refreshDeviceSections(){
    <div class="box">
     ${(d.parts||[]).length?`<div>${d.parts.map(p=>`<div class="item"><div class="t"><b>${esc(p.name)}</b><div>${p.fromStock?'من المخزون':esc(p.supplier||'بدون تاجر')} · ${money(num(p.price))}${num(p.shipping)?` + شحن ${money(p.shipping)}`:''}${swText(p)}${p.by?' · '+esc(p.by):''}</div></div><button class="btn sm danger" data-act="del-part" data-pid="${esc(p.id)}">حذف</button></div>`).join('')}</div>`:'<div class="hint" style="margin-bottom:8px">لسه ماتضافتش قطع على الجهاز ده.</div>'}
     <div class="form" style="margin-top:10px">
-     <datalist id="dl-ptypes">${ptypes().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-     <div class="ptchips">${ptypes().map(x=>`<button type="button" class="chip" data-act="pick-ptype" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-     <div class="g2">${field('اسم القطعة (اختار نوع أو اكتب نوع جديد وهيتحفظ)','<input id="p-name" list="dl-ptypes" placeholder="شاشة / بطارية / آي سي" autocomplete="off">')}${field('التاجر','<input id="p-sup" list="dl-suppliers">')}</div>
+     <div class="g2">${field('اسم القطعة',cbx('p-name','اختار نوع أو اكتب نوع جديد'))}${field('التاجر',cbx('p-sup','اختار تاجر أو اكتب اسم'))}</div>
      <div class="g2">${field('السعر (ج)','<input id="p-price" type="number" inputmode="decimal" step="any" min="0">')}${field('الشحن / المواصلات (ج)','<input id="p-ship" type="number" inputmode="decimal" step="any" min="0">')}</div>
      ${field('ضمان التاجر ليك على القطعة (بالأيام، اختياري)','<input id="p-sw" type="number" inputmode="numeric" min="0">')}
      <button class="btn soft" data-act="add-part">إضافة قطعة اشتريتها</button>
@@ -2151,7 +2184,7 @@ document.addEventListener('click',async e=>{
     bk.forEach(([k])=>{$('#'+k).value=''});   /* clear first so a live refresh can't bring the old text back */
     const ok=await devPatch(d.id,{parts:[...(d.parts||[]),part]});
     if(!ok)bk.forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});
-    else{ if(warn)toast(warn,8000); if(!ptypes().includes(name))ssave('ptypes',{items:[...slist('ptypes','items'),name]}) }
+    else{ if(warn)toast(warn,8000); if(!ptypes().includes(name))ssave('stockcats',{items:[...customCats(),{id:uid(),name}]}) }
     return;
   }
   if(act==='add-stock-part'&&d){
