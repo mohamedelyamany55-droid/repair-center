@@ -837,14 +837,22 @@ html,body{overflow-x:hidden;overscroll-behavior-x:none}
 .cbxl{position:absolute;inset-inline:0;top:calc(100% + 4px);max-height:260px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .cbxo{padding:13px 14px;font-size:17px;font-weight:700;border-bottom:1px solid var(--line);cursor:pointer}.cbxo:last-child{border-bottom:0}.cbxo:active{background:var(--line)}.cbxnew{color:var(--good)}
 
-/* phones: the menu fits the screen (no side scrolling), page never pans sideways */
 html,body{max-width:100vw;touch-action:pan-y pinch-zoom}
 .nav-in,.chips{touch-action:pan-x pan-y}
+
+.ddrow{cursor:pointer}.ddrow:active,.revbtn:active{filter:brightness(.95)}
+.ddit{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit}
+.ddit .t b{font-size:17px}.ddit>span{font-size:18px;font-weight:800;white-space:nowrap}
 @media (max-width:600px){
- :root .nav-in{overflow-x:hidden!important;flex-wrap:wrap!important;justify-content:center}
- :root .nav-in .tab{flex:1 1 22%!important;min-width:0!important;padding-inline:4px!important}
- :root .nav-in .tab .tl{font-size:12px}
+ :root:not([data-shape="side"]) .nav-in{overflow-x:hidden!important;flex-wrap:wrap!important;justify-content:center}
+ :root:not([data-shape="side"]) .nav-in .tab{flex:1 1 22%!important;min-width:0!important;padding-inline:4px!important}
+ :root:not([data-shape="side"]) .nav-in .tab .tl{font-size:12px}
+ :root[data-shape="side"] .nav{width:86px;padding:10px 3px}
+ :root[data-shape="side"] body{padding-inline-start:92px}
+ :root[data-shape="side"] .tab{padding:9px 1px;font-size:11px}
+ :root[data-shape="side"] .tab .tl{white-space:nowrap;font-size:11px;letter-spacing:-.2px}
 }
+.revbtn>span:last-child{white-space:nowrap}
 </style>
 
 <div id="app" dir="rtl">
@@ -1457,14 +1465,16 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('input',e=>{const i=e.target; if(i&&i.matches&&i.matches('.cbx input'))cbxOpen(i.closest('.cbx'),false)});
 function holdersList(){
-  const set=new Set([DRAWER,MAINSAFE,CWALLET,...people()]);
+  const set=new Set([DRAWER,MAINSAFE,...teamNames()]);
+  const me=byWho(); if(me&&me!=='—')set.add(me);
   devs().forEach(d=>(d.payments||[]).forEach(p=>{if(p.holder)set.add(p.holder)}));
+  salesList().forEach(x=>{if(x.holder)set.add(x.holder)});
   slist('transfers','items').forEach(t=>{if(t.from)set.add(t.from);if(t.to)set.add(t.to)});
   return [...set];
 }
 function holderSelect(id,sel){
   const L=holdersList(); if(sel&&!L.includes(sel))L.push(sel);
-  return `<select id="${id}">${L.map(h=>`<option value="${esc(h)}" ${h===sel?'selected':''}>${isPlace(h)?'':'محفظة '}${esc(h)}</option>`).join('')}</select>`;
+  return `<select id="${id}">${L.map(h=>`<option value="${esc(h)}" ${h===sel?'selected':''}>${esc(h)}</option>`).join('')}</select>`;
 }
 const digitsOnly=x=>String(x||'').replace(/\D/g,'');
 function custPick(){
@@ -1870,11 +1880,11 @@ function renderMoney(){
   const collected=devs().reduce((s,d)=>s+(d.payments||[]).filter(p=>inR(p.date,R)).reduce((a,p)=>a+num(p.amount),0),0);
   $('#report').innerHTML=`<div class="box"><h2>${esc(R.label)}</h2><div class="rows">
     <button type="button" class="row revbtn" data-act="rev-list"><span>إيراد ${devicesWord(done.length)} اتسلموا <u>اعرضهم ›</u></span><span>${money(revenue)}</span></button>
-    <div class="row"><span>تكلفة قطع الأجهزة اللي اتسلمت</span><span class="crit">− ${money(costs)}</span></div>
-    <div class="row"><span>خسائر صيانة</span><span class="crit">− ${money(lossP)}</span></div>
+    <button type="button" class="row revbtn" data-act="dd" data-k="cost"><span>تكلفة قطع الأجهزة اللي اتسلمت <u>تفاصيل ›</u></span><span class="crit">− ${money(costs)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="loss"><span>خسائر صيانة <u>تفاصيل ›</u></span><span class="crit">− ${money(lossP)}</span></button>
     <div class="row"><span>مصاريف تشغيلية</span><span class="crit">− ${money(expP)}</span></div>
-    ${salesProfit(R)?`<div class="row"><span>ربح بيع قطع من المخزون</span><span class="good">+ ${money(salesProfit(R))}</span></div>`:''}<div class="row total"><span>صافي الربح</span><span class="${net>=0?'good':'crit'}">${money(net)}</span></div>
-    <div class="row"><span class="muted">اتقبض فعليًا في الفترة</span><span class="muted">${money(collected)}</span></div>
+    ${salesProfit(R)?`<button type="button" class="row revbtn" data-act="dd" data-k="sales"><span>ربح بيع قطع من المخزون <u>تفاصيل ›</u></span><span class="good">+ ${money(salesProfit(R))}</span></button>`:''}<button type="button" class="row total revbtn" data-act="dd" data-k="net"><span>صافي الربح <u>تفاصيل ›</u></span><span class="${net>=0?'good':'crit'}">${money(net)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="col"><span class="muted">اتقبض فعليًا في الفترة <u>تفاصيل ›</u></span><span class="muted">${money(collected)}</span></button>
    </div>
    ${pendingDeliver.length?`<div class="banner" style="margin-top:12px"><b>${devicesWord(pendingDeliver.length)}</b> اتدفع تمنهم كامل ولسه مش متسجلين "تم التسليم"، عشان كده مش داخلين في الربح.
      <div class="links">${pendingDeliver.slice(0,10).map(d=>`<button data-act="deliver" data-id="${esc(d.id)}">${esc(d.customer||'بدون اسم')} · ${esc(d.model||'')} ← تم التسليم</button>`).join('')}</div></div>`:''}
@@ -1901,14 +1911,14 @@ function renderBalance(){
   const holders=Object.entries(hold).filter(([h,a])=>Math.abs(a)>0.004).sort((a,b)=>b[1]-a[1]);
   $('#balance').innerHTML=`<div class="box"><h2>رصيد المكان</h2><div class="rows">
     <div class="row"><span>رصيد بداية</span><span>${money(opening)}</span></div>
-    <div class="row"><span>كل اللي اتقبض من العملاء</span><span>${money(collectedAll)}</span></div>
-    ${incomeTotal()?`<div class="row"><span>دخل إضافي</span><span class="good">+ ${money(incomeTotal())}</span></div>`:''}
-    <div class="row"><span>قطع غيار وشحن لأجهزة</span><span class="crit">− ${money(partsDirect)}</span></div>
-    <div class="row"><span>مشتريات مخزون</span><span class="crit">− ${money(stockSpent)}</span></div>
+    <button type="button" class="row revbtn" data-act="dd" data-k="colAll"><span>كل اللي اتقبض من العملاء <u>تفاصيل ›</u></span><span>${money(collectedAll)}</span></button>
+    ${incomeTotal()?`<button type="button" class="row revbtn" data-act="dd" data-k="inc"><span>دخل إضافي <u>تفاصيل ›</u></span><span class="good">+ ${money(incomeTotal())}</span></button>`:''}
+    <button type="button" class="row revbtn" data-act="dd" data-k="parts"><span>قطع غيار وشحن لأجهزة <u>تفاصيل ›</u></span><span class="crit">− ${money(partsDirect)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="stock"><span>مشتريات مخزون <u>تفاصيل ›</u></span><span class="crit">− ${money(stockSpent)}</span></button>
     <div class="row"><span>مصاريف تشغيلية</span><span class="crit">− ${money(expAll)}</span></div>
-    <div class="row"><span>خسائر صيانة</span><span class="crit">− ${money(lossAll)}</span></div>
+    <button type="button" class="row revbtn" data-act="dd" data-k="lossAll"><span>خسائر صيانة <u>تفاصيل ›</u></span><span class="crit">− ${money(lossAll)}</span></button>
     <div class="row total"><span>الرصيد الحالي</span><span class="${balance>=0?'good':'crit'}">${money(balance)}</span></div></div>
-    ${holders.length?`<h3 style="margin-top:14px">الفلوس المقبوضة موجودة فين</h3>${holders.map(([h,a])=>`<div class="item"><div class="t"><b>${esc(h)}</b>${!isPlace(h)?'<div>عهدة عند الشخص ده</div>':''}</div><span class="num">${fmt(a)}</span>${!isPlace(h)?`<button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${DRAWER}">للدرج</button><button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${CWALLET}">لمحفظة المركز</button>`:''}</div>`).join('')}`:''}
+    ${holders.length?`<h3 style="margin-top:14px">الفلوس المقبوضة موجودة فين</h3>${holders.map(([h,a])=>`<div class="item ddrow" data-act="dd" data-k="hold" data-v="${esc(h)}"><div class="t"><b>${esc(h)}</b>${!isPlace(h)?'<div>أمانة عند '+esc(h)+'</div>':''}</div><span class="num">${fmt(a)}</span>${!isPlace(h)?`<button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${DRAWER}">للدرج</button><button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${CWALLET}">لمحفظة المركز</button>`:''}</div>`).join('')}`:''}
    </div>`;
 
 }
@@ -2136,8 +2146,8 @@ document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='techsel'){S.tech=t.value;renderFbar();renderDevList();return}
   if(t.id==='ref'){S.ref=t.value||today();renderMoney();return}
-  if(t.id==='s-method'){const h=$('#s-holder'); if(h){const want=t.value==='نقدي'?DRAWER:(($('#s-by')&&$('#s-by').value.trim())||CWALLET); if(![...h.options].some(o=>o.value===want))h.add(new Option('محفظة '+want,want)); h.value=want} return}
-  if(t.id==='y-method'){const by=$('#y-by'),h=$('#y-holder'); const want=t.value==='نقدي'?DRAWER:(by&&by.value.trim()||CWALLET); if(h){ if(![...h.options].some(o=>o.value===want))h.add(new Option('محفظة '+want,want)); h.value=want } return}
+  if(t.id==='s-method'){const h=$('#s-holder'); if(h){const want=t.value==='نقدي'?DRAWER:(($('#s-by')&&$('#s-by').value.trim())||(holdersList().includes(CWALLET)?CWALLET:DRAWER)); if(![...h.options].some(o=>o.value===want))h.add(new Option(want,want)); h.value=want} return}
+  if(t.id==='y-method'){const by=$('#y-by'),h=$('#y-holder'); const want=t.value==='نقدي'?DRAWER:(by&&by.value.trim()||(holdersList().includes(CWALLET)?CWALLET:DRAWER)); if(h){ if(![...h.options].some(o=>o.value===want))h.add(new Option(want,want)); h.value=want } return}
   const d=curDev();
   if(d&&t.id==='w-on'){await devPatch(d.id,{warranty:{on:t.checked,months:(d.warranty||{}).months||0,start:(d.warranty||{}).start||''}});return}
   if(d&&(t.id==='w-m'||t.id==='w-s')){await devPatch(d.id,{warranty:{on:true,months:num($('#w-m').value),start:$('#w-s').value}});return}
@@ -2628,7 +2638,7 @@ function openMonthReport(){
   const r=(l,v,c)=>`<div class="row"><span>${l}</span><span class="${c||''}">${v}</span></div>`;
   showModal(`<div class="sheet" role="dialog" aria-modal="true"><div class="hd noprint"><h2>تقرير الشهر</h2><button class="x" data-act="close" aria-label="إغلاق">✕</button></div>
    <div class="receipt" dir="rtl"><div class="rh"><b>${esc(settings().centerName||'تقرير المركز')}</b><span>${esc(monthLabel(S.ref))}</span></div>
-    <div class="rows">${r(`إيراد ${devicesWord(done.length)} اتسلموا`,money(revenue))}${r('قطع الغيار والشحن','− '+money(costs))}${r('خسائر صيانة','− '+money(lossP))}${r('مصاريف تشغيلية','− '+money(expP))}${salesProfit(R)?`<div class="row"><span>ربح بيع قطع من المخزون</span><span class="good">+ ${money(salesProfit(R))}</span></div>`:''}<div class="row total"><span>صافي الربح</span><span>${money(net)}</span></div></div>
+    <div class="rows">${r(`إيراد ${devicesWord(done.length)} اتسلموا`,money(revenue))}${r('قطع الغيار والشحن','− '+money(costs))}${r('خسائر صيانة','− '+money(lossP))}${r('مصاريف تشغيلية','− '+money(expP))}${salesProfit(R)?`<button type="button" class="row revbtn" data-act="dd" data-k="sales"><span>ربح بيع قطع من المخزون <u>تفاصيل ›</u></span><span class="good">+ ${money(salesProfit(R))}</span></button>`:''}<div class="row total"><span>صافي الربح</span><span>${money(net)}</span></div></div>
     <h3 style="margin-top:14px">المرتبات (متابعة)</h3><div class="rows">${r('مرتبات أساسية',money(sal))}${r('سحب خلال الشهر',money(draws))}${r('خصومات',money(pens))}${r('المتبقي للدفع',money(sal-draws-pens))}</div>
     <h3 style="margin-top:14px">الديون</h3><div class="rows">${r('لينا',money(forMe))}${r('علينا',money(onMe))}${r('رصيد المكان الحالي',money(cashBalance()))}</div>
     <div class="rfoot">تقرير داخلي. اتطبع ${dshow(today())}</div></div>
@@ -3974,11 +3984,11 @@ function renderMoney(){
   const collected=devs().reduce((s,d)=>s+(d.payments||[]).filter(p=>inR(p.date,R)).reduce((a,p)=>a+num(p.amount),0),0);
   $('#report').innerHTML=`<div class="box"><h2>${esc(R.label)}</h2><div class="rows">
     <button type="button" class="row revbtn" data-act="rev-list"><span>إيراد ${devicesWord(done.length)} اتسلموا <u>اعرضهم ›</u></span><span>${money(revenue)}</span></button>
-    <div class="row"><span>تكلفة قطع الأجهزة اللي اتسلمت</span><span class="crit">− ${money(costs)}</span></div>
-    <div class="row"><span>خسائر صيانة</span><span class="crit">− ${money(lossP)}</span></div>
-    <div class="row"><span>المصروفات</span><span class="crit">− ${money(expP)}</span></div>
-    ${salesProfit(R)?`<div class="row"><span>ربح بيع قطع من المخزون</span><span class="good">+ ${money(salesProfit(R))}</span></div>`:''}<div class="row total"><span>صافي الربح</span><span class="${net>=0?'good':'crit'}">${money(net)}</span></div>
-    <div class="row"><span class="muted">اتقبض فعليًا في الفترة</span><span class="muted">${money(collected)}</span></div>
+    <button type="button" class="row revbtn" data-act="dd" data-k="cost"><span>تكلفة قطع الأجهزة اللي اتسلمت <u>تفاصيل ›</u></span><span class="crit">− ${money(costs)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="loss"><span>خسائر صيانة <u>تفاصيل ›</u></span><span class="crit">− ${money(lossP)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="exp"><span>المصروفات <u>تفاصيل ›</u></span><span class="crit">− ${money(expP)}</span></button>
+    ${salesProfit(R)?`<button type="button" class="row revbtn" data-act="dd" data-k="sales"><span>ربح بيع قطع من المخزون <u>تفاصيل ›</u></span><span class="good">+ ${money(salesProfit(R))}</span></button>`:''}<button type="button" class="row total revbtn" data-act="dd" data-k="net"><span>صافي الربح <u>تفاصيل ›</u></span><span class="${net>=0?'good':'crit'}">${money(net)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="col"><span class="muted">اتقبض فعليًا في الفترة <u>تفاصيل ›</u></span><span class="muted">${money(collected)}</span></button>
    </div>
    ${pendingDeliver.length?`<div class="info" style="margin-top:12px"><b>${devicesWord(pendingDeliver.length)}</b> اتدفع تمنهم كامل ولسه مش متسجلين "تم التسليم"، عشان كده مش داخلين في الربح.
      <div class="links">${pendingDeliver.slice(0,10).map(d=>`<button data-act="deliver" data-id="${esc(d.id)}">${esc(d.customer||'بدون اسم')} · ${esc(d.model||'')} ← تم التسليم</button>`).join('')}</div></div>`:''}
@@ -4362,18 +4372,18 @@ function renderBalance(){
   const holders=Object.entries(hold).filter(([h,a])=>Math.abs(a)>0.004).sort((a,b)=>b[1]-a[1]);
   const body=isAdmin?`<div class="rows">
     <div class="row"><span>رصيد بداية</span><span>${money(opening)}</span></div>
-    <div class="row"><span>كل اللي اتقبض من العملاء</span><span>${money(collectedAll)}</span></div>
-    ${incomeTotal()?`<div class="row"><span>دخل إضافي</span><span class="good">+ ${money(incomeTotal())}</span></div>`:''}
-    <div class="row"><span>قطع غيار وشحن لأجهزة</span><span class="crit">− ${money(partsDirect)}</span></div>
-    <div class="row"><span>مشتريات مخزون</span><span class="crit">− ${money(stockSpent)}</span></div>
-    <div class="row"><span>المصروفات</span><span class="crit">− ${money(expAll)}</span></div>
-    <div class="row"><span>خسائر صيانة</span><span class="crit">− ${money(lossAll)}</span></div>
+    <button type="button" class="row revbtn" data-act="dd" data-k="colAll"><span>كل اللي اتقبض من العملاء <u>تفاصيل ›</u></span><span>${money(collectedAll)}</span></button>
+    ${incomeTotal()?`<button type="button" class="row revbtn" data-act="dd" data-k="inc"><span>دخل إضافي <u>تفاصيل ›</u></span><span class="good">+ ${money(incomeTotal())}</span></button>`:''}
+    <button type="button" class="row revbtn" data-act="dd" data-k="parts"><span>قطع غيار وشحن لأجهزة <u>تفاصيل ›</u></span><span class="crit">− ${money(partsDirect)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="stock"><span>مشتريات مخزون <u>تفاصيل ›</u></span><span class="crit">− ${money(stockSpent)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="expAll"><span>المصروفات <u>تفاصيل ›</u></span><span class="crit">− ${money(expAll)}</span></button>
+    <button type="button" class="row revbtn" data-act="dd" data-k="lossAll"><span>خسائر صيانة <u>تفاصيل ›</u></span><span class="crit">− ${money(lossAll)}</span></button>
     <div class="row total"><span>الرصيد الحالي</span><span class="${balance>=0?'good':'crit'}">${money(balance)}</span></div></div>`
    :`<div class="rows">
-    <div class="row"><span>كل اللي اتقبض من العملاء</span><span>${money(collectedAll)}</span></div>
+    <button type="button" class="row revbtn" data-act="dd" data-k="colAll"><span>كل اللي اتقبض من العملاء <u>تفاصيل ›</u></span><span>${money(collectedAll)}</span></button>
     <div class="row total"><span>رصيد المكان الحالي</span><span class="${balance>=0?'good':'crit'}">${money(balance)}</span></div></div>`;
   $('#balance').innerHTML=`<div class="box"><h2>رصيد المكان</h2>${body}
-    ${holders.length?`<h3 style="margin-top:14px">الفلوس المقبوضة موجودة فين</h3>${holders.map(([h,a])=>`<div class="item"><div class="t"><b>${esc(h)}</b>${!isPlace(h)?'<div>عهدة عند الشخص ده</div>':''}</div><span class="num">${fmt(a)}</span>${!isPlace(h)?`<button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${DRAWER}">للدرج</button><button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${CWALLET}">لمحفظة المركز</button>`:''}</div>`).join('')}`:''}
+    ${holders.length?`<h3 style="margin-top:14px">الفلوس المقبوضة موجودة فين</h3>${holders.map(([h,a])=>`<div class="item ddrow" data-act="dd" data-k="hold" data-v="${esc(h)}"><div class="t"><b>${esc(h)}</b>${!isPlace(h)?'<div>أمانة عند '+esc(h)+'</div>':''}</div><span class="num">${fmt(a)}</span>${!isPlace(h)?`<button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${DRAWER}">للدرج</button><button class="btn sm soft" data-act="handover" data-h="${esc(h)}" data-to="${CWALLET}">لمحفظة المركز</button>`:''}</div>`).join('')}`:''}
    </div>`;
 }
 showSplash();
@@ -5297,6 +5307,54 @@ document.addEventListener('input',e=>{
   const o=custPick().get(t.value); if(!o)return;
   t.value=o.name; const ph=$('#f-phone'); if(ph)ph.value=o.phone||'';
 });
+/* ---------- tap a number -> see what it is made of ---------- */
+function ddRows(k,v){
+  const R=range(), A={from:'0000-01-01',to:'9999-12-31'};
+  const dv=id=>devs().find(d=>d.id===id)||{};
+  const dn=d=>(d.customer||'بدون اسم')+(d.model?' · '+d.model:'');
+  const exps=(RR)=>cache.expenses.filter(e=>inR(e.date,RR)).map(e=>({date:e.date,t:e.type||'مصروف',sub:[e.note,e.by&&'سجّله '+e.by].filter(Boolean).join(' · '),amt:-num(e.amount)}));
+  const loss=(RR)=>cache.losses.filter(l=>inR(l.date,RR)).map(l=>({date:l.date,t:l.reason||'خسارة صيانة',sub:[l.deviceId&&dn(dv(l.deviceId)),l.by&&'سجّلها '+l.by].filter(Boolean).join(' · '),amt:-num(l.amount),id:l.deviceId}));
+  const delivered=(RR)=>devs().filter(d=>d.status==='done'&&inR(d.deliveredAt,RR));
+  const sales=(RR)=>salesList().filter(x=>inR(x.date,RR)).map(x=>({date:x.date,t:x.name+(num(x.qty)>1?' × '+num(x.qty):''),sub:['بيع '+fmt(num(x.price)*num(x.qty||1))+' ج','شراء '+fmt(num(x.buyPrice)*num(x.qty||1))+' ج',x.seller&&'باع '+x.seller].filter(Boolean).join(' · '),amt:(num(x.price)-num(x.buyPrice))*num(x.qty||1)}));
+  const pays=(RR)=>{const o=[];devs().forEach(d=>(d.payments||[]).forEach(p=>{if(inR(p.date,RR))o.push({date:p.date,t:dn(d),sub:[p.method,'عند '+(p.holder||DRAWER),p.by&&'سجّلها '+p.by].filter(Boolean).join(' · '),amt:num(p.amount),id:d.id})}));return o};
+  switch(k){
+   case 'exp': return {title:'المصروفات',sub:R.label,rows:exps(R)};
+   case 'expAll': return {title:'كل المصروفات',rows:exps(A)};
+   case 'loss': return {title:'خسائر الصيانة',sub:R.label,rows:loss(R)};
+   case 'lossAll': return {title:'كل الخسائر',rows:loss(A)};
+   case 'cost': return {title:'تكلفة قطع الأجهزة اللي اتسلمت',sub:R.label,rows:delivered(R).filter(d=>partCost(d)>0).map(d=>({date:d.deliveredAt,t:dn(d),sub:(d.parts||[]).map(p=>p.name).filter(Boolean).join('، '),amt:-partCost(d),id:d.id}))};
+   case 'sales': return {title:'مبيعات القطع من المخزون',sub:R.label+' · الأرقام هي الربح',rows:sales(R)};
+   case 'net': return {title:'صافي الربح جاي منين',sub:R.label,rows:[
+      ...delivered(R).map(d=>({date:d.deliveredAt,t:'جهاز: '+dn(d),sub:'إيراد '+fmt(num(d.price))+' − قطع '+fmt(partCost(d)),amt:num(d.price)-partCost(d),id:d.id})),
+      ...sales(R).map(x=>({...x,t:'بيع قطعة: '+x.t})),
+      ...exps(R).map(x=>({...x,t:'مصروف: '+x.t})),
+      ...loss(R).map(x=>({...x,t:'خسارة: '+x.t}))]};
+   case 'col': return {title:'اللي اتقبض فعليًا',sub:R.label,rows:pays(R)};
+   case 'colAll': return {title:'كل اللي اتقبض من العملاء',rows:pays(A)};
+   case 'inc': return {title:'الدخل الإضافي',rows:[...incomeList().map(x=>({date:x.date,t:x.source||'دخل',sub:[x.note,x.by&&'سجّله '+x.by].filter(Boolean).join(' · '),amt:num(x.amount)})),...salesList().map(x=>({date:x.date,t:'بيع: '+x.name,sub:x.method||'',amt:num(x.price)*num(x.qty||1)}))]};
+   case 'parts': {const o=[];devs().forEach(d=>(d.parts||[]).forEach(p=>{if(!p.fromStock)o.push({date:p.date||d.entryDate||'',t:(p.name||'قطعة'),sub:dn(d)+(p.supplier?' · '+p.supplier:''),amt:-(num(p.price)+num(p.shipping)),id:d.id})}));return {title:'قطع غيار وشحن لأجهزة',rows:o}}
+   case 'stock': return {title:'مشتريات المخزون',rows:cache.inventory.filter(i=>num(i.spent)>0).map(i=>({date:'',t:i.name+(i.model?' · '+i.model:''),sub:'الكمية الحالية '+num(i.qty),amt:-num(i.spent)}))};
+   case 'hold': {const o=[];
+      devs().forEach(d=>(d.payments||[]).forEach(p=>{if((p.holder||DRAWER)===v)o.push({date:p.date,t:'دفعة: '+dn(d),sub:[p.method,p.by&&'سجّلها '+p.by].filter(Boolean).join(' · '),amt:num(p.amount),id:d.id})}));
+      salesList().forEach(x=>{if((x.holder||DRAWER)===v)o.push({date:x.date,t:'بيع: '+x.name,sub:x.method||'',amt:num(x.price)*num(x.qty||1)})});
+      slist('transfers','items').forEach(t=>{if(t.auto)return; if(t.to===v)o.push({date:t.date,t:'تحويل جاي من '+t.from,sub:t.note||'',amt:num(t.amount)}); if(t.from===v)o.push({date:t.date,t:'تحويل ل'+t.to,sub:t.note||'',amt:-num(t.amount)})});
+      return {title:isPlace(v)?v:'أمانة عند '+v,sub:'كل الحركات اللي دخلت وخرجت',rows:o}}
+  }
+  return {title:'',rows:[]};
+}
+function openDD(k,v){
+  const r=ddRows(k,v); const rows=r.rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const tot=rows.reduce((s,x)=>s+num(x.amt),0);
+  S.modal={type:'dd'};
+  showModal(sheetHtml(esc(r.title),`${r.sub?`<div class="hint" style="margin-bottom:8px">${esc(r.sub)}</div>`:''}
+   <div class="box sumbig"><div class="rows"><div class="row total"><span>${rows.length} بند · المجموع</span><span class="${tot>=0?'good':'crit'}">${money(tot)}</span></div></div></div>
+   ${rows.length?rows.map(x=>`<${x.id?'button type="button" data-act="open-dev" data-id="'+esc(x.id)+'"':'div'} class="item ddit"><div class="t"><b>${esc(x.t)}</b><div>${x.date?dshow(x.date):''}${x.sub?(x.date?' · ':'')+esc(x.sub):''}</div></div><span class="${x.amt>=0?'good':'crit'}">${x.amt>=0?'+ ':'− '}${money(Math.abs(x.amt))}</span></${x.id?'button':'div'}>`).join(''):'<div class="okbox">مفيش بنود</div>'}`));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="dd"]'); if(!b)return;
+  const inner=e.target.closest('button[data-act]'); if(inner&&inner!==b)return;
+  e.stopImmediatePropagation(); e.preventDefault(); openDD(b.dataset.k,b.dataset.v);
+},true);
 boot();
 })();
 </script>
